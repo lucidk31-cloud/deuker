@@ -2,15 +2,21 @@ import { GoogleGenAI } from '@google/genai';
 
 let cachedClient: GoogleGenAI | null = null;
 
-export function getGeminiClient(): GoogleGenAI {
+export function isGeminiConfigured(): boolean {
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
-    throw new Error('GEMINI_API_KEY ontbreekt op de server. Configureer deze in Instellingen > Secrets.');
+  return Boolean(apiKey && apiKey.trim() !== '' && apiKey !== 'MY_GEMINI_API_KEY');
+}
+
+export function getGeminiClient(): GoogleGenAI {
+  if (!isGeminiConfigured()) {
+    throw new Error(
+      'GEMINI_API_KEY ontbreekt op de server. Stel deze in via de omgevingsvariabelen (bijv. Vercel Environment Variables).',
+    );
   }
+  const apiKey = process.env.GEMINI_API_KEY as string;
   if (!cachedClient) {
     cachedClient = new GoogleGenAI({
       apiKey,
-      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
     });
   }
   return cachedClient;
@@ -25,7 +31,7 @@ export function formatGeminiError(err: unknown): { status: number; message: stri
       status: 403,
       code: 'PERMISSION_DENIED',
       message:
-        'Gemini API-toegang geweigerd (403). Controleer de API-sleutel in Instellingen > Secrets of schakel terug naar het standaardmodel (gemini-helium) als een betaald model is gekozen.',
+        'Gemini API-toegang geweigerd (403). Controleer GEMINI_API_KEY in de server-omgevingsvariabelen of schakel terug naar het standaardmodel (gemini-helium) als een betaald model is gekozen.',
     };
   }
   if (lower.includes('resource_exhausted') || lower.includes('429') || lower.includes('quota')) {
@@ -33,7 +39,7 @@ export function formatGeminiError(err: unknown): { status: number; message: stri
       status: 429,
       code: 'RESOURCE_EXHAUSTED',
       message:
-        'API-quotum bereikt (429). Wacht even en probeer opnieuw, of koppel een sleutel met facturering voor zwaardere modellen in Instellingen > Secrets.',
+        'API-quotum bereikt (429). Wacht even en probeer opnieuw, of gebruik een sleutel met facturering voor zwaardere modellen in de server-omgevingsvariabelen.',
     };
   }
   if (lower.includes('timeout') || lower.includes('deadline')) {

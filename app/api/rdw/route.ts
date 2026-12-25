@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { normalizeDutchPlate } from '@/lib/engine/quality-coverage';
 import type { VehicleBodyType } from '@/lib/types';
 
+export const runtime = 'nodejs';
+export const maxDuration = 30;
+
 function inferBodyType(inrichting: string, brandstof: string): VehicleBodyType {
   const low = (inrichting || '').toLowerCase();
   const fuel = (brandstof || '').toLowerCase();

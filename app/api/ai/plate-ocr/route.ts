@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { extractDataUrlParts, formatGeminiError, getGeminiClient } from '@/lib/server/gemini';
 import { selectConsensusPlate } from '@/lib/engine/quality-coverage';
 
+export const runtime = 'nodejs';
+export const maxDuration = 60;
+
 export async function POST(req: NextRequest) {
   const startedAt = Date.now();
   try {

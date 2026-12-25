@@ -1,7 +1,13 @@
 node_modules/
 .next/
+.vercel/
 coverage/
 .DS_Store
 *.log
 .env*
 !.env.example
+python-service/.venv/
+python-service/__pycache__/
+python-service/weights/*.pt
+python-service/weights/*.onnx
+*.pyc

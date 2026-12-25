@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { formatGeminiError, getGeminiClient } from '@/lib/server/gemini';
 
+export const runtime = 'nodejs';
+export const maxDuration = 60;
+
 interface InteractionStepLike {
   type?: string;
   content?: Array<{ type?: string; text?: string }>;

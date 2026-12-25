@@ -1,0 +1,13 @@
+# Voorkom dat grote lokale trainingsgewichten of virtualenvs in de Vercel-upload belanden.
+# Let op: python-service/ zelf wordt NIET genegeerd zodat Vercel Services de FastAPI-backend bouwt.
+.git/
+.next/
+node_modules/
+coverage/
+python-service/.venv/
+python-service/__pycache__/
+python-service/weights/*.pt
+python-service/weights/*.onnx
+python-service/weights/*.pth
+**/*.pyc
+*.log

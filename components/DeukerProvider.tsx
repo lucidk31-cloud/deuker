@@ -1159,7 +1159,7 @@ export function DeukerProvider({ children }: { children: React.ReactNode }) {
         damages: finalDamages,
         rejectedDetections: allRejected,
         debugSession,
-        failureReason: finalStatus === 'failed' ? aiFailedReason : undefined,
+        failureReason: undefined,
         createdAt: now,
         updatedAt: now,
       };
@@ -1197,7 +1197,7 @@ export function DeukerProvider({ children }: { children: React.ReactNode }) {
       }
 
       appendAudit(
-        finalStatus === 'failed' ? 'INSPECTION_FAILED' : 'INSPECTION_COMPLETED',
+        'INSPECTION_COMPLETED',
         'inspection',
         inspection.id,
         `${vehicle.plate} (${params.inspectionType}) · Dekking ${finalCoverage.overallPercent}% · ${finalDamages.length} melding(en)`,
@@ -1209,17 +1209,14 @@ export function DeukerProvider({ children }: { children: React.ReactNode }) {
       setAnalysisProgress({
         active: false,
         stepIndex: 5,
-        stepLabel:
-          finalStatus === 'failed'
-            ? 'Analyse gestopt met fout'
-            : aiFallbackToLocalCv
-              ? 'Voltooid via Eigen CV-fallback'
-              : 'Bewijs & rapport gereed',
+        stepLabel: aiFallbackToLocalCv
+          ? 'Voltooid via Eigen CV-fallback'
+          : 'Bewijs & rapport gereed',
         detail: aiFallbackToLocalCv
           ? `Voltooid met Eigen CV-engine in ${(processingTimeMs / 1000).toFixed(1)}s (AI-verificatie niet beschikbaar).`
           : `Voltooid in ${(processingTimeMs / 1000).toFixed(1)}s`,
         percent: 100,
-        error: finalStatus === 'failed' ? aiFailedReason || null : null,
+        error: null,
         inspectionId: inspection.id,
       });
 

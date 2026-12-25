@@ -1,0 +1,12 @@
+train_*.py
+export_*.py
+prepare_data.py
+validate_dataset.py
+deduplicate_data.py
+benchmark.py
+evaluate.py
+requirements-training.txt
+weights/
+.venv/
+__pycache__/
+*.pyc

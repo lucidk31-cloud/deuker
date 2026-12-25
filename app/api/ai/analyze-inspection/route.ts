@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { extractDataUrlParts, formatGeminiError, getGeminiClient } from '@/lib/server/gemini';
 import { ALL_VEHICLE_PARTS, DAMAGE_CATEGORIES } from '@/lib/vehicle-catalog';
 
+export const runtime = 'nodejs';
+export const maxDuration = 60;
+
 const VALID_PART_IDS = ALL_VEHICLE_PARTS.map((p) => p.id);
 const VALID_CATEGORY_IDS = DAMAGE_CATEGORIES.map((c) => c.id);
 
