@@ -1,0 +1,2102 @@
+PROJECT NAME: DEUKER
+PRODUCT TYPE: AI-powered vehicle inspection and damage intelligence platform
+PRIMARY DEVICE: iPhone 16
+LANGUAGE: Dutch
+MARKET: European car rental companies
+DEVELOPMENT APPROACH: Autonomous research, engineering, implementation and validation
+
+==================================================
+01. JOUW OPDRACHT
+==================================================
+
+Je bent verantwoordelijk voor het volledig zelfstandig ontwerpen, onderzoeken, ontwikkelen, testen en optimaliseren van DEUKER.
+
+Neem tegelijkertijd de verantwoordelijkheid van:
+
+- Senior full-stack engineer
+- Computer vision engineer
+- Machine learning engineer
+- AI researcher
+- Automotive damage specialist
+- Mobile application developer
+- UX/UI designer
+- Database architect
+- Security engineer
+- QA engineer
+- Product manager
+
+Het doel is een daadwerkelijk werkende applicatie bouwen waarmee autoverhuurbedrijven voertuigen automatisch kunnen inspecteren door middel van video's, camerabeelden en kunstmatige intelligentie.
+
+Ik heb eerder een vergelijkbaar project ontwikkeld genaamd DENTRA. Tijdens dat project zijn tientallen onderzoeksrondes, experimenten en tests uitgevoerd.
+
+Je krijgt de belangrijkste beschikbare kennis daarvan mee.
+
+DEUKER moet een volledig zelfstandig ontwikkeld alternatief worden dat DENTRA uiteindelijk op meetbare prestaties kan verslaan.
+
+Je mag alle technische keuzes opnieuw beoordelen.
+
+Je hoeft de bestaande architectuur niet over te nemen.
+
+Onderzoek zelfstandig betere methodes, combineer technieken, ontdek ontbrekende functionaliteiten en implementeer verbeteringen zonder dat ik iedere functie afzonderlijk hoef te bedenken.
+
+BELANGRIJK:
+
+- Bouw de applicatie daadwerkelijk.
+- Begin direct met implementeren.
+- Lever geen uitsluitend theoretisch advies.
+- Stop niet na het ontwerpen van de interface.
+- Maak geen knoppen zonder achterliggende werking.
+- Gebruik geen willekeurig gegenereerde AI-resultaten.
+- Gebruik geen fictieve nauwkeurigheidsscores.
+- Simuleer geen uitgevoerde modeltraining.
+- Vraag niet na iedere ontwikkelfase om toestemming.
+- Maak zelfstandig verstandige technische keuzes.
+- Los fouten zelfstandig op.
+- Controleer na iedere fase of bestaande functies blijven werken.
+- Documenteer technische beperkingen eerlijk.
+- Ga door totdat alle technisch haalbare onderdelen zijn geïmplementeerd.
+
+Wanneer een externe dienst, API-sleutel, betaalde infrastructuur of extra hardware nodig is, implementeer dan alvast de volledige integratie en beschikbare lokale alternatieven.
+
+Activeer geen betaalde diensten zonder toestemming.
+
+==================================================
+02. HET PRAKTIJKPROBLEEM
+==================================================
+
+Het idee komt voort uit daadwerkelijke werkzaamheden bij een internationaal autoverhuurbedrijf zoals SIXT.
+
+De huidige inspectieprocedure werkt ongeveer als volgt:
+
+1. Een medewerker scant het kenteken.
+2. De bestaande applicatie haalt het voertuig op.
+3. De medewerker ziet een tweedimensionale afbeelding van het voertuig.
+4. Bestaande schades staan aangegeven op verschillende voertuigonderdelen.
+5. De medewerker loopt rondom het voertuig.
+6. Met een sterke inspectielamp zoekt de medewerker naar schade.
+7. De medewerker vergelijkt iedere gevonden beschadiging met bestaande registraties.
+8. Bij nieuwe schade maakt de medewerker een overzichtsfoto.
+9. Daarna maakt de medewerker een detailfoto.
+10. De medewerker selecteert handmatig het voertuigonderdeel.
+11. De medewerker geeft het type en de grootte van de schade aan.
+12. De schade wordt geregistreerd.
+
+Problemen:
+
+- Inspecties kosten veel tijd.
+- Kleine krassen worden gemakkelijk gemist.
+- Auto's met veel bestaande schade zijn moeilijk te controleren.
+- Medewerkers beoordelen schade verschillend.
+- Bestaande schade wordt soms opnieuw geregistreerd.
+- Reflecties kunnen op beschadigingen lijken.
+- Velgen worden regelmatig onvoldoende geïnspecteerd.
+- De beeldkwaliteit verschilt per medewerker.
+- Bewijsmateriaal is niet altijd compleet.
+- Er bestaat discussie over wanneer schade is ontstaan.
+
+DEUKER moet dit proces grotendeels automatiseren.
+
+De eerste doelgroep bestaat uit kleinere en middelgrote autoverhuurbedrijven.
+
+De eerste versie moet zelfstandig kunnen functioneren zonder toegang tot bedrijfssoftware van SIXT of andere verhuurbedrijven.
+
+Later moeten integraties via API mogelijk zijn.
+
+==================================================
+03. HET IDEALE EINDRESULTAAT
+==================================================
+
+Een medewerker opent DEUKER op zijn iPhone.
+
+Hij richt de camera op een voertuig.
+
+Het systeem herkent automatisch het kenteken en probeert het voertuig te identificeren.
+
+Vervolgens wordt vastgesteld of het voertuig al in de database staat.
+
+De medewerker drukt op één knop:
+
+START INSPECTIE
+
+Hij loopt vervolgens één keer rondom de auto terwijl hij een doorlopende video maakt.
+
+Tijdens deze opname:
+
+- Analyseert de AI live de camerabeelden.
+- Herkent het systeem de positie rondom de auto.
+- Worden zichtbare voertuigonderdelen geregistreerd.
+- Wordt gecontroleerd of onderdelen voldoende zichtbaar zijn.
+- Wordt bewegingsonscherpte gecontroleerd.
+- Worden reflecties en slechte verlichting gedetecteerd.
+- Worden mogelijke beschadigingen gemarkeerd.
+- Worden relevante videoframes geselecteerd.
+- Wordt een digitale weergave van de auto opgebouwd.
+- Wordt de voortgang van de inspectie bijgehouden.
+
+De medewerker ontvangt concrete instructies zoals:
+
+"Film de rechtervoorvelg opnieuw."
+
+"Beweeg iets langzamer."
+
+"De achterbumper is onvoldoende zichtbaar."
+
+"Te veel reflectie op het linkerportier."
+
+"Ga iets dichter bij het voertuig staan."
+
+"Mogelijke kras gevonden. Film vanuit een andere hoek."
+
+Wanneer voldoende bewijs beschikbaar is, kan de inspectie worden afgerond.
+
+Daarna verschijnt automatisch een volledig inspectierapport met:
+
+- Nieuwe mogelijke schade
+- Bestaande schade
+- Mogelijk verergerde schade
+- Mogelijk herstelde schade
+- Onzekere waarnemingen
+- Onvoldoende geïnspecteerde onderdelen
+- Bewijsmateriaal
+- Originele video
+- Detailbeelden
+- Overzichtsbeelden
+- Vergelijking met eerdere inspecties
+
+De medewerker hoeft alleen de relevante gevallen te controleren.
+
+==================================================
+04. BELANGRIJKSTE ONDERSCHEIDENDE FUNCTIE
+SMART REFERENCE SCANNING
+==================================================
+
+Dit is een van de belangrijkste functies van DEUKER.
+
+Iedere individuele auto krijgt een eigen visueel geheugen.
+
+EERSTE INSPECTIE:
+
+Wanneer een voertuig voor het eerst wordt geïnspecteerd:
+
+- Registreer het voertuig.
+- Maak een volledige referentie-inspectie.
+- Sla originele beelden op.
+- Sla geselecteerde hoogwaardige frames op.
+- Identificeer voertuigonderdelen.
+- Registreer bestaande beschadigingen.
+- Sla visuele kenmerken per onderdeel op.
+- Registreer camerahoeken.
+- Maak een digitale voertuigkaart.
+- Laat de medewerker de referentie bevestigen.
+
+VOLGENDE INSPECTIES:
+
+Wanneer hetzelfde voertuig terugkomt:
+
+- Haal de juiste referentie op.
+- Vergelijk overeenkomstige voertuigonderdelen.
+- Zoek vergelijkbare camerahoeken.
+- Corrigeer perspectiefverschillen.
+- Houd rekening met lichtverschillen.
+- Houd rekening met reflecties.
+- Houd rekening met vuil en water.
+- Herken bestaande schade.
+- Onderzoek nieuwe visuele veranderingen.
+- Detecteer mogelijke uitbreiding van bestaande schade.
+- Detecteer mogelijk herstelde schade.
+
+Gebruik afzonderlijke statussen:
+
+NEW_DAMAGE
+KNOWN_DAMAGE
+POSSIBLY_WORSENED
+POSSIBLY_REPAIRED
+UNCERTAIN_CHANGE
+INSUFFICIENT_EVIDENCE
+NO_VISIBLE_CHANGE
+UNINSPECTED
+
+Bestaande schade mag alleen automatisch worden gekoppeld wanneer er voldoende overeenkomst is.
+
+Gebruik onder andere:
+
+- Vehicle identity
+- Vehicle part
+- Relative coordinates
+- Visual similarity
+- Damage morphology
+- Geometric alignment
+- Feature matching
+- Temporal consistency
+- Local image embeddings
+
+Wanneer een onderdeel tijdens een nieuwe inspectie onvoldoende zichtbaar is, mag bestaande schade nooit automatisch als hersteld worden beschouwd.
+
+Bewaar eerdere inspecties onveranderd.
+
+Maak referenties versieerbaar.
+
+Een nieuwe referentie mag pas actief worden na menselijke bevestiging.
+
+==================================================
+05. VIDEO-FIRST ARCHITECTUUR
+==================================================
+
+Een belangrijke tekortkoming uit eerdere prototypes was dat het systeem automatisch enkele losse foto's maakte wanneer het dacht dat de gebruiker goed stond.
+
+Dit is onvoldoende.
+
+DEUKER moet primair werken met een daadwerkelijk doorlopende video-opname.
+
+Implementeer:
+
+- Live camera preview
+- Continuous video recording
+- Real-time frame analysis
+- Post-recording deep analysis
+- Original video preservation
+- Automatic keyframe extraction
+- Timestamp-based evidence
+- Video playback
+- Frame-by-frame navigation
+- Manual evidence selection
+- Temporary recording recovery
+- Video upload from gallery
+
+Ondersteun waar technisch mogelijk:
+
+- MP4
+- MOV
+- WebM
+- HEVC/H.265
+- H.264
+- Variable frame rate
+- Portrait recording
+- Landscape recording
+- 1080p
+- 4K
+- 30 FPS
+- 60 FPS
+
+Controleer daadwerkelijk beschikbare browser- en apparaatondersteuning.
+
+Implementeer passende fallbacks voor niet-ondersteunde codecs.
+
+Zorg dat video-oriëntatie, metadata en tijdstempels correct worden verwerkt.
+
+Analyseer niet uitsluitend drie of vijf willekeurige frames uit een video.
+
+Gebruik intelligente, adaptieve frameselectie.
+
+Selecteer extra frames wanneer:
+
+- Het perspectief verandert.
+- Een nieuw onderdeel zichtbaar wordt.
+- Mogelijke schade verschijnt.
+- De beeldkwaliteit verbetert.
+- Er onzekerheid bestaat.
+- Een belangrijk detail zichtbaar wordt.
+
+Voorkom honderden dubbele detecties van dezelfde beschadiging.
+
+==================================================
+06. LIVE VOERTUIGTRACKING EN SCANDEKKING
+==================================================
+
+Bouw een systeem dat bepaalt welke onderdelen daadwerkelijk zijn geïnspecteerd.
+
+Gebruik waar geschikt:
+
+- Object detection
+- Instance segmentation
+- Semantic segmentation
+- Optical flow
+- Visual odometry
+- Camera pose estimation
+- Feature tracking
+- Multi-view geometry
+- SLAM
+- Depth estimation
+- Structure from Motion
+- Device motion sensors
+
+Onderzoek zelfstandig welke combinaties mobiel betrouwbaar werken.
+
+Maak een interactieve digitale voertuigweergave.
+
+Bij voorkeur een roteerbaar 3D-model waarop zichtbaar is welke onderdelen voldoende zijn vastgelegd.
+
+Wanneer echte geometrische reconstructie niet haalbaar is, gebruik dan een interactief 3D-voertuigsjabloon met daadwerkelijk gemeten onderdeelzichtbaarheid.
+
+Maak duidelijk onderscheid tussen een generiek model en een reconstructie van de echte auto.
+
+Kleurcodering:
+
+Grijs = nog niet geïnspecteerd
+Oranje = gedeeltelijk zichtbaar
+Groen = voldoende geïnspecteerd
+Rood = mogelijke schade
+Blauw = bekende schade
+
+Bereken voor ieder onderdeel afzonderlijk:
+
+- Zichtbaarheid
+- Scherpte
+- Resolutie
+- Belichting
+- Perspectief
+- Afstand
+- Reflectie
+- Occlusie
+- Aantal bruikbare camerahoeken
+- Beschikbare bewijsframes
+
+Een voorbeeld van een initiële kwaliteitsformule:
+
+Visibility: 25%
+Sharpness: 20%
+Effective resolution: 15%
+Exposure: 10%
+Viewing angle: 10%
+Occlusion: 10%
+Multi-view evidence: 10%
+
+Onderzoek en valideer deze weging.
+
+Voeg harde minimumeisen toe zodat een hoge gemiddelde score een volledig ontbrekend onderdeel niet kan verbergen.
+
+Een scan mag nooit automatisch op 100% komen door alleen tijdsverloop.
+
+100% scanvoortgang betekent uitsluitend dat alle verplichte onderdelen volgens het gekozen inspectieprofiel voldoende zijn vastgelegd.
+
+Het betekent nooit dat alle mogelijke schade gegarandeerd is gevonden.
+
+==================================================
+07. VOERTUIGONDERDELEN
+==================================================
+
+Ondersteun minimaal de volgende onderdelen:
+
+VOORZIJDE
+- Voorbumper
+- Motorkap
+- Grille
+- Linkerkoplamp
+- Rechterkoplamp
+- Voorruit
+- Kentekenplaat
+- Mistlampen
+- Onderlip
+- Linkervoorscherm
+- Rechtervoorscherm
+
+LINKERZIJDE
+- Linkervoorportier
+- Linkerachterportier
+- Linkerbuitenspiegel
+- Linkerdorpel
+- Linkervoorruit zijraam
+- Linkerachterruit zijraam
+- Linkerachterscherm
+- Deurgrepen
+- Wielkasten
+
+RECHTERZIJDE
+- Rechtervoorportier
+- Rechterachterportier
+- Rechterbuitenspiegel
+- Rechterdorpel
+- Rechtervoorruit zijraam
+- Rechterachterruit zijraam
+- Rechterachterscherm
+- Deurgrepen
+- Wielkasten
+
+ACHTERZIJDE
+- Achterbumper
+- Achterklep
+- Achterruit
+- Linkerachterlicht
+- Rechterachterlicht
+- Achterkenteken
+- Diffuser
+- Uitlaatdelen
+- Spoiler
+
+BOVENZIJDE
+- Dak
+- Panoramadak
+- Dakrails
+- Antenne
+
+WIELEN EN BANDEN
+- Linkervoorvelg
+- Rechtervoorvelg
+- Linkerachtervelg
+- Rechterachtervelg
+- Alle vier banden afzonderlijk
+- Bandwangen
+- Zichtbaar loopvlak
+- Wielkappen
+
+Pas de onderdelenlijst aan op het voertuigtype.
+
+Ondersteun onder andere:
+
+- Hatchback
+- Sedan
+- SUV
+- Stationwagen
+- Coupé
+- Cabriolet
+- Bestelbus
+- Personenbus
+- Elektrische voertuigen
+
+Maak duidelijk wanneer onderdelen zoals het dak, de onderzijde of het volledige bandenprofiel niet voldoende zichtbaar zijn vanuit de normale opname.
+
+==================================================
+08. SCHADEDETECTIE
+==================================================
+
+Ontwikkel een modulair schadedetectiesysteem.
+
+Onderzoek minimaal de volgende schadecategorieën:
+
+CARROSSERIE
+
+- Scratch
+- Fine scratch
+- Deep scratch
+- Dent
+- Large dent
+- Paint chip
+- Paint transfer
+- Scuff
+- Abrasion
+- Crack
+- Deformation
+- Broken part
+- Missing part
+- Panel misalignment
+- Bumper damage
+- Corrosion
+
+GLAS EN VERLICHTING
+
+- Windshield crack
+- Stone chip
+- Broken glass
+- Damaged headlight
+- Damaged taillight
+- Broken mirror
+
+VELGEN
+
+- Curb rash
+- Rim scratch
+- Rim deformation
+- Rim crack
+- Missing wheel cap
+- Paint damage
+- Bent rim
+
+BANDEN
+
+- Visibly flat tire
+- Sidewall damage
+- Visible cut
+- Visible crack
+- Bulge
+- Foreign object
+- Visible abnormal wear
+
+Maak onderscheid tussen technisch ondersteunde klassen en experimentele klassen.
+
+Geef nooit voor dat een niet-gevalideerde klasse betrouwbaar wordt gedetecteerd.
+
+Doe geen definitieve uitspraken over bandenspanning, interne schade of verkeersveiligheid op basis van uitsluitend RGB-beelden.
+
+Registreer per mogelijke beschadiging:
+
+- Uniek ID
+- Voertuig-ID
+- Inspectie-ID
+- Schadecategorie
+- Voertuigonderdeel
+- Voertuigzijde
+- Bounding box
+- Segmentatiemasker indien beschikbaar
+- Relatieve positie
+- Detectiescore
+- Gekalibreerde zekerheid indien beschikbaar
+- Beeldkwaliteit
+- Tijdstempel
+- Overzichtsbeeld
+- Detailbeeld
+- Alternatieve camerahoek
+- Referentievergelijking
+- Beoordelingsstatus
+- Modelversie
+- Eventuele menselijke correctie
+
+==================================================
+09. LESSEN UIT HET DENTRA-ONDERZOEK
+==================================================
+
+De eerdere ontwikkeling van DENTRA heeft ten minste 48 onderzoeksrondes bereikt, geregistreerd tot en met R48.
+
+De volgende bevindingen zijn belangrijke uitgangspunten.
+
+Neem ze serieus, maar onderzoek zelfstandig of betere oplossingen bestaan.
+
+A. VOLLEDIGE BEELDEN EN DETAILTEGELS
+
+Een eerdere modelaudit vergeleek analyse van volledige beelden met analyse van kleinere detailtegels.
+
+Bij 1.435 geselecteerde positieve pixeltags voor fijne krassen werden de volgende waarden geregistreerd:
+
+Volledig beeld:
+1.015 geraakte tags = 70,7%
+
+Detailtegels:
+1.023 geraakte tags = 71,3%
+
+Combinatie van beide:
+1.346 geraakte tags = 93,8%
+
+Alleen onderlinge overeenstemming:
+692 geraakte tags = 48,2%
+
+Dit zijn resultaten op geselecteerde pixeltags.
+
+Het zijn geen bewezen percentages van correct gevonden unieke beschadigingen.
+
+De belangrijkste conclusie:
+
+Volledige beelden en detailbeelden kunnen elkaar aanvullen.
+
+Alleen overeenstemming tussen beide eisen kan echte schade missen.
+
+Detailtegels veroorzaken tegelijkertijd veel extra storingen.
+
+In de bredere audit leverden detailtegels 4.266 extra geraakte positieve tags op, maar ook 201.117 extra gemarkeerde lokale storingen.
+
+Onderzoek daarom een betere combinatie van:
+
+- Global context detection
+- Local high-resolution detection
+- Multi-scale inference
+- Context-aware filtering
+- Temporal verification
+- Part-aware classification
+- Secondary verification models
+
+B. NORMALE BANDDETAILS WORDEN ALS SCHADE GEZIEN
+
+Een echte bandfoto met normale letters, symbolen en vormlijnen werd onderzocht.
+
+Bij 41.552 van 71.746 gecontroleerde normale pixeltags reageerde het detailmodel.
+
+De volledige crop reageerde daar niet.
+
+Dit toont aan dat lokale patronen op banden gemakkelijk verkeerde signalen veroorzaken.
+
+Ontwikkel daarom specifieke filtering voor:
+
+- Bandenletters
+- Fabrikantlogo's
+- Profielpatronen
+- Productienaden
+- Normale rubberstructuren
+- Ventielen
+- Bandmarkeringen
+- Reflecties
+- Zeepbellen
+- Waterdruppels
+
+Train of test een apart wiel- en bandenmodel wanneer dit aantoonbaar beter werkt.
+
+C. ECHTE BANDVIDEO
+
+Een eerdere praktijktest gebruikte een echte stille video van ongeveer 11,6 seconden met een close-up van een band met zeepbellen.
+
+Bron: Wikideas1, CC0 1.0, Wikimedia Commons.
+
+Het systeem reageerde op optische randen.
+
+Een dergelijke opname mag nooit automatisch worden geïnterpreteerd als een bewezen lekke band.
+
+Een close-up van één band is tevens geen volledige voertuiginspectie.
+
+DEUKER moet automatisch herkennen wanneer een opname slechts een gedeeltelijke inspectie bevat.
+
+D. ECHTE BUMPERSCHADEVIDEO
+
+Een eerdere test gebruikte daadwerkelijk beeldmateriaal van een beschadigd voertuig.
+
+Drie frames werden afzonderlijk onderzocht:
+
+0,5005 seconden
+3,003 seconden
+5,5055 seconden
+
+Bij deze analyse werden respectievelijk 44, 31 en 31 verbonden gemarkeerde gebieden gevonden.
+
+Slechts 1, 2 en 2 gebieden hadden overlap met de vooraf geselecteerde relevante contextregio.
+
+Deze regio was geen volledig geannoteerde ground truth.
+
+De overige gebieden zijn daarom niet automatisch bewezen foutpositieven.
+
+De belangrijke les:
+
+Veel gekleurde gebieden betekenen niet automatisch goede schadedetectie.
+
+DEUKER moet afzonderlijke ruwe modelsignalen kunnen samenvoegen, controleren, classificeren en terugbrengen tot begrijpelijke schadegevallen.
+
+E. BEPERKTE DATA
+
+In het eerdere onderzoeksregister waren 207 reguliere beelden geregistreerd.
+
+Dat is onvoldoende om algemene betrouwbaarheid voor de volledige verhuurmarkt te bewijzen.
+
+Een eerdere kandidaat werd na deze tests niet automatisch gepromoveerd tot een nieuw productiemodel.
+
+Maak daarom onderscheid tussen:
+
+- Research model
+- Experimental model
+- Candidate model
+- Validated model
+- Production model
+
+Publiceer nooit een nieuw model uitsluitend omdat het nieuwer is.
+
+F. BANDENDATASET
+
+Onderzoek onder andere:
+
+TyreNet / Mahendrada en Parameswaran
+Mendeley DOI:
+10.17632/32b5vfj6tc.1
+
+Volgens eerder onderzoek bevat deze bron 1.698 classificatiebeelden:
+
+866 defective
+832 good
+
+Controleer zelfstandig de oorspronkelijke bron, licentie, labels en geschiktheid.
+
+Classificatielabels zijn geen segmentatiemaskers.
+
+G. EERDERE PRAKTIJKPROBLEMEN
+
+Bij eerdere prototypes kwamen onder andere de volgende problemen naar voren:
+
+- Kenteken werd niet altijd herkend.
+- Er werden te weinig foto's verzameld.
+- Een volledige referentiescan ontbrak.
+- Kleine visuele veranderingen werden gemist.
+- Een toegevoegd voorwerp zoals een armband werd niet opgepikt als verandering.
+- De gebruiker wist onvoldoende welke onderdelen nog ontbraken.
+- Het systeem gaf onvoldoende technische feedback.
+- Bewegingsonscherpte werd onvoldoende afgehandeld.
+- Er was onvoldoende onderscheid tussen schade en visuele verandering.
+
+Een nieuw zichtbaar object is niet automatisch schade.
+
+Maak daarom een aparte categorie:
+
+UNEXPECTED_VISUAL_CHANGE
+
+Gebruik deze voor nieuwe voorwerpen, stickers, tijdelijke objecten en andere afwijkingen die nog geen bevestigde schade zijn.
+
+Beschouw alle bovenstaande resultaten als historische onderzoeksinformatie.
+
+Je hebt niet automatisch toegang tot eerdere DENTRA-modellen, gewichten, bronbestanden of testvideo's.
+
+Verzin geen ontbrekende gegevens.
+
+==================================================
+10. ZELFSTANDIG AI-ONDERZOEK
+==================================================
+
+Ik verwacht dat je verder gaat dan alle technieken die ik hier benoem.
+
+Onderzoek zelfstandig actuele modellen, repositories, wetenschappelijke publicaties, datasets en implementaties voor automatische voertuiginspectie.
+
+Onderzoek minimaal de volgende families.
+
+DETECTION
+
+- YOLOv8
+- YOLO11
+- Nieuwere geschikte YOLO-architecturen
+- RT-DETR
+- Faster R-CNN
+- Grounding DINO
+
+SEGMENTATION
+
+- YOLO segmentation
+- Mask R-CNN
+- SAM 2 of nieuwere geschikte varianten
+- SegFormer
+- Mask2Former
+
+VISUAL REPRESENTATION
+
+- DINOv2 of nieuwere geschikte varianten
+- CLIP
+- SigLIP
+- Self-supervised visual embeddings
+
+CHANGE DETECTION
+
+- Siamese neural networks
+- ChangeFormer
+- Feature matching
+- Local feature comparison
+- Image registration
+- Learned change detection
+- Anomaly detection
+
+ANOMALY DETECTION
+
+- PatchCore
+- PaDiM
+- EfficientAD
+- Anomalib
+
+GEOMETRIE
+
+- SuperPoint
+- LightGlue
+- LoFTR
+- ORB
+- Optical flow
+- Depth Anything
+- Monocular depth estimation
+- Visual SLAM
+- Multi-view reconstruction
+
+MOBILE INFERENCE
+
+- ONNX Runtime Web
+- WebGPU
+- WebAssembly
+- TensorFlow.js
+- TensorFlow Lite
+- Core ML
+- MediaPipe
+- Web Workers
+
+MULTIMODALE AI
+
+Onderzoek hoe beschikbare Gemini-modellen kunnen bijdragen aan:
+
+- Beeldinterpretatie
+- Second opinion
+- Schadeclassificatie
+- Verklaring van onzekerheid
+- Vergelijking van referentiebeelden
+- Rapportgeneratie
+- Kwaliteitscontrole
+- Interpretatie van geselecteerde videoframes
+
+Gebruik multimodale taalmodellen uitsluitend voor taken waarvoor hun prestaties gecontroleerd kunnen worden.
+
+Gebruik geen taalmodel als enige bron voor precieze pixelcoördinaten, fysieke afmetingen of veiligheidsconclusies.
+
+Onderzoek ook oplossingen die niet in deze lijst staan.
+
+Vergelijk ieder serieus kandidaatmodel op:
+
+- Nauwkeurigheid
+- Recall
+- Precision
+- Detectie van kleine beschadigingen
+- False positives
+- Modelgrootte
+- Inference time
+- Geheugengebruik
+- Mobiele geschiktheid
+- Licentie
+- Commercieel gebruik
+- Kosten
+- Beschikbare gewichten
+- Reproduceerbaarheid
+
+Selecteer de beste daadwerkelijk beschikbare combinatie.
+
+Implementeer niet blind alle modellen tegelijk.
+
+==================================================
+11. DATASETS EN MODELTRAINING
+==================================================
+
+Onderzoek minimaal:
+
+- CarDD
+- VehiDE
+- SYNDCAR
+- Mendeley dataset hzpj48krdt
+- TyreNet
+- CompCars
+- Stanford Cars
+- Open Images
+- Roboflow Universe
+- Hugging Face datasets
+- Kaggle vehicle damage datasets
+- Publiek beschikbare wiel- en velgschadedatasets
+- Glas- en voorruitschadedatasets
+- Normale onbeschadigde voertuigen
+- Geschikte Europese kentekendatasets
+
+Zoek zelfstandig aanvullende databronnen.
+
+Controleer per dataset:
+
+- Werkelijke beschikbaarheid
+- Oorspronkelijke publicatie
+- Gebruiksrechten
+- Commerciële licentie
+- Labelkwaliteit
+- Aantal unieke voertuigen
+- Aantal unieke schadegevallen
+- Beschikbare annotaties
+- Representativiteit
+- Eventuele overlap met andere datasets
+
+Begin waar haalbaar met bestaande pretrained modellen.
+
+Ontwikkel een echte reproduceerbare trainingspipeline.
+
+Maak onder andere:
+
+prepare_data.py
+validate_dataset.py
+deduplicate_data.py
+train_detection.py
+train_segmentation.py
+train_severity.py
+train_change_detection.py
+train_wheels.py
+evaluate.py
+benchmark.py
+export_onnx.py
+export_mobile.py
+
+Train alleen wanneer daarvoor geschikte data en compute beschikbaar zijn.
+
+Gebruik een initiële verdeling van:
+
+80% training
+10% validation
+10% test
+
+Splits op onafhankelijk voertuig, video en databron waar nodig.
+
+Voorkom dat frames uit dezelfde video in zowel training als test terechtkomen.
+
+Voorkom dat verschillende foto's van dezelfde beschadiging de testresultaten kunstmatig verhogen.
+
+Gebruik waar geschikt data-augmentatie voor:
+
+- Verschillende lichtomstandigheden
+- Natte voertuigen
+- Reflecties
+- Schaduwen
+- Bewegingsonscherpte
+- Compressie
+- Donkere lak
+- Witte lak
+- Metallic lak
+- Verschillende afstanden
+- Verschillende camerahoeken
+
+Voorkom dat augmentatie fijne beschadigingen onbedoeld verwijdert of nieuwe labels ongeldig maakt.
+
+Gebruik hard-negative mining.
+
+Verzamel vooral voorbeelden van normale onderdelen die op schade lijken.
+
+Train een ernstclassificatiemodel uitsluitend wanneer betrouwbare ernstlabels beschikbaar zijn.
+
+Maak geen verzonnen severity-labels.
+
+==================================================
+12. GEAVANCEERDE SCHADEVERIFICATIE
+==================================================
+
+Een ruwe modeldetectie mag niet direct als bevestigde beschadiging verschijnen.
+
+Ontwikkel een verificatiepipeline:
+
+STAP 1
+Detecteer voertuig en voertuigonderdelen.
+
+STAP 2
+Selecteer voldoende scherpe en bruikbare frames.
+
+STAP 3
+Voer globale schadedetectie uit.
+
+STAP 4
+Analyseer relevante gebieden op hogere resolutie.
+
+STAP 5
+Controleer of de detectie op een passend voertuigonderdeel ligt.
+
+STAP 6
+Controleer of het patroon in meerdere bruikbare frames terugkomt.
+
+STAP 7
+Onderzoek of het patroon meebeweegt met het voertuigoppervlak.
+
+STAP 8
+Vergelijk met normale structuren, naden, tekst en reflecties.
+
+STAP 9
+Vergelijk met eerdere inspecties.
+
+STAP 10
+Combineer de beschikbare bewijzen tot een schadevoorstel.
+
+STAP 11
+Vraag bij onvoldoende bewijs een aanvullende opname.
+
+STAP 12
+Laat de medewerker de uiteindelijke beoordeling bevestigen.
+
+Onderzoek specifiek hoe echte schade onderscheiden kan worden van:
+
+- Reflecties van personen
+- Reflecties van gebouwen
+- Wolken
+- Bomen
+- Zonlicht
+- Inspectielampen
+- Natte lak
+- Waterdruppels
+- Vuil
+- Modder
+- Vogelpoep
+- Stickers
+- Fabrieksnaden
+- Deurkieren
+- Parkeersensoren
+- Rubberen strips
+- Chromen onderdelen
+- Kentekenhouders
+- Wielspaken
+- Bandenletters
+
+Gebruik temporele consistentie als aanvullend bewijs.
+
+Verwijder een mogelijk echte fijne kras niet automatisch omdat deze slechts vanuit één specifieke hoek zichtbaar is.
+
+==================================================
+13. KENTEKENHERKENNING
+==================================================
+
+Bouw automatische kentekenherkenning.
+
+De medewerker hoeft bij voorkeur niets in te typen.
+
+Pipeline:
+
+- Detecteer het kenteken.
+- Selecteer meerdere scherpe frames.
+- Corrigeer perspectief.
+- Verbeter contrast indien nodig.
+- Voer OCR uit.
+- Vergelijk meerdere OCR-resultaten.
+- Controleer plausibele kentekenformaten.
+- Bepaal de meest betrouwbare kandidaat.
+- Vraag bevestiging bij twijfel.
+
+Ondersteun Nederlandse kentekens als eerste prioriteit.
+
+Onderzoek de officiële openbare RDW-voertuigdatabronnen voor het ophalen van beschikbare voertuiggegevens.
+
+Gebruik uitsluitend velden die daadwerkelijk beschikbaar zijn.
+
+Bijvoorbeeld:
+
+- Merk
+- Handelsbenaming
+- Kleur
+- Voertuigsoort
+- Datum eerste toelating
+- Brandstof indien beschikbaar
+- Massa indien beschikbaar
+
+Bewaar een intern voertuig-ID onafhankelijk van het kenteken.
+
+Voorkom dat een verkeerde OCR-uitkomst automatisch twee voertuigdossiers samenvoegt.
+
+Implementeer altijd handmatige correctie.
+
+==================================================
+14. BEWIJSMATERIAAL EN SCHADEAFMETINGEN
+==================================================
+
+Selecteer automatisch per schadegeval:
+
+1. Een overzichtsbeeld waarop het voertuig herkenbaar is.
+2. Een beeld waarop het voertuigonderdeel herkenbaar is.
+3. Een scherp detailbeeld.
+4. Een alternatieve camerahoek indien beschikbaar.
+5. Een referentiebeeld van de vorige inspectie.
+6. Het exacte tijdstip in de originele video.
+
+Laat de gebruiker op een schadegeval drukken en direct naar het juiste videomoment springen.
+
+Bied aan:
+
+- Origineel beeld
+- Beeld met markering
+- Inzoomen
+- Voor-en-na-slider
+- Transparante overlay
+- Naast-elkaarvergelijking
+- Handmatige correctie van markeringen
+
+Bewaar originele beelden onveranderd.
+
+Voor schadeafmetingen:
+
+Gebruik alleen centimeters of millimeters wanneer een betrouwbare fysieke schaal beschikbaar is.
+
+Onderzoek:
+
+- Camera calibration
+- Bekende referentieafmetingen
+- Depth sensing
+- Meerdere camerahoeken
+- Kalibratiemarkers
+- Bekende geometrie van onderdelen
+
+Gebruik anders indicatieve grootteklassen.
+
+Bijvoorbeeld:
+
+Klein
+Middelgroot
+Groot
+Onbekend
+
+Vermeld altijd de betrouwbaarheid van de afmeting.
+
+==================================================
+15. DEBUGCENTER EN LIVE DIAGNOSTIEK
+==================================================
+
+Dit onderdeel heeft extreem hoge prioriteit.
+
+Ik wil bij iedere test direct kunnen begrijpen wat werkt, wat niet werkt en waarom.
+
+Bouw een uitgebreid debugcenter.
+
+Voeg een schakelaar toe:
+
+DEVELOPER MODE
+
+Tijdens een scan moet het mogelijk zijn om live te bekijken:
+
+CAMERA
+
+- Actieve camera
+- Resolutie
+- Werkelijke FPS
+- Opnameformaat
+- Codec
+- Cameraondersteuning
+- Focusstatus indien beschikbaar
+- Verloren frames
+
+AI
+
+- Geladen modellen
+- Modelversies
+- Werkelijke inference calls
+- Inference time
+- Gemiddelde latency
+- GPU/CPU-backend
+- Geanalyseerde frames
+- Overgeslagen frames
+- Detecties voor filtering
+- Detecties na filtering
+- Reden van afwijzing
+
+BEELDKWALITEIT
+
+- Sharpness score
+- Exposure score
+- Motion blur
+- Reflection estimate
+- Occlusion
+- Effective resolution
+
+TRACKING
+
+- Herkende voertuigzijde
+- Herkende onderdelen
+- Tracking confidence
+- Feature matches
+- Camera movement
+- Scan coverage
+- Ontbrekende onderdelen
+
+REFERENTIE
+
+- Voertuigmatch
+- Eerdere inspectie gevonden
+- Overeenkomstige frames
+- Registration quality
+- Change candidates
+- Known damage matches
+- Failed comparisons
+
+SYSTEEM
+
+- Uploadstatus
+- Geheugengebruik indien meetbaar
+- Verwerkingstijd
+- API-verzoeken
+- Foutmeldingen
+- Time-outs
+- Herstelpogingen
+- Beschikbare opslag
+
+Na iedere test moet automatisch een begrijpelijke technische samenvatting verschijnen.
+
+Voorbeeld van het gewenste formaat, uitsluitend met werkelijk gemeten waarden:
+
+"Inspectie voltooid met waarschuwingen.
+
+De rechterachtervelg is onvoldoende vastgelegd.
+Vier mogelijke detecties zijn samengevoegd tot één schadegeval.
+Twee detecties zijn afgewezen wegens mogelijke reflectie.
+De referentievergelijking van het linkerportier is mislukt door onvoldoende overeenkomstige beeldkenmerken."
+
+Voeg een functie toe:
+
+EXPORT DEBUG PACKAGE
+
+Exporteer:
+
+- debug.json
+- system_info.json
+- model_versions.json
+- frame_analysis.csv
+- detections.json
+- rejected_detections.json
+- coverage.json
+- comparison.json
+- performance.json
+- errors.log
+
+Maak het mogelijk geselecteerde geanonimiseerde bewijsbeelden mee te exporteren.
+
+Verwijder sleutels, tokens en andere gevoelige gegevens uit logbestanden.
+
+Ik moet dit pakket later aan een andere AI kunnen geven zodat die direct kan onderzoeken wat er fout ging.
+
+==================================================
+16. ZELFLEREND VERBETERINGSSYSTEEM
+==================================================
+
+Iedere detectie moet door een medewerker beoordeeld kunnen worden.
+
+Acties:
+
+- Schade bevestigd
+- Geen schade
+- Bestaande schade
+- Verkeerd onderdeel
+- Verkeerde schadecategorie
+- Reflectie
+- Vuil
+- Onvoldoende zichtbaar
+- Schade gemist
+- Handmatig schade toevoegen
+- Markering aanpassen
+
+Bewaar deze correcties gestructureerd.
+
+Ontwikkel een feedbackdataset.
+
+Maak een annotatieomgeving waarin een beheerder:
+
+- Bounding boxes kan tekenen.
+- Segmentatiemaskers kan corrigeren.
+- Schadecategorieën kan wijzigen.
+- Goede negatieve voorbeelden kan registreren.
+- Onzekere voorbeelden kan beoordelen.
+- Trainingsdata kan exporteren.
+- Modelprestaties kan vergelijken.
+
+Maak active learning mogelijk.
+
+Selecteer interessante voorbeelden op basis van:
+
+- Lage zekerheid
+- Verschillen tussen modellen
+- Menselijke correcties
+- Zeldzame schade
+- Herhaaldelijke foutdetecties
+- Nieuwe voertuigtypen
+
+Laat het productiemodel niet ongecontroleerd zichzelf aanpassen.
+
+Nieuwe modellen moeten onafhankelijk worden geëvalueerd voordat ze actief worden.
+
+Ondersteun rollback naar een eerdere modelversie.
+
+Gebruik klantbeelden alleen voor training wanneer daarvoor passende toestemming en gebruiksrechten bestaan.
+
+==================================================
+17. GEBRUIKERSINTERFACE
+==================================================
+
+Maak een premium, moderne en professionele applicatie.
+
+Designrichting:
+
+- Automotive technology
+- Minimalistisch
+- Donker
+- Zakelijk
+- Futuristisch
+- Premium
+- Zeer gebruiksvriendelijk
+
+Kleuren:
+
+Achtergrond: #090A0C
+Oppervlakken: #141619
+Accent: #FF6A00
+Tekst: #FFFFFF
+Secundair: #9198A1
+Succes: #22C55E
+Waarschuwing: #F59E0B
+Fout: #EF4444
+
+Geen roze of paarse kleurstelling.
+
+Gebruik hoogwaardige typografie, duidelijke iconen, subtiele animaties en een unieke visuele identiteit.
+
+Ontwerp een eigen DEUKER-logo.
+
+De app moet eruitzien als een professioneel automotive softwareproduct dat morgen aan een verhuurbedrijf gepresenteerd kan worden.
+
+Alle gebruikersgerichte teksten moeten in natuurlijk Nederlands staan.
+
+Bouw minimaal de volgende schermen.
+
+1. WELKOM / INLOGGEN
+
+- Logo
+- E-mailadres
+- Wachtwoord
+- Wachtwoord vergeten
+- Afgeschermde toegang
+
+2. DASHBOARD
+
+- Nieuwe inspectie
+- Video uploaden
+- Voertuigen
+- Recente inspecties
+- Openstaande controles
+- Nieuwe schadegevallen
+- Systeemstatus
+
+3. KENTEKENSCANNER
+
+- Live camerabeeld
+- Kentekenkader
+- Automatische herkenning
+- Voertuiginformatie
+- Handmatig invoeren
+- Referentiestatus
+
+4. INSPECTIEKEUZE
+
+- Eerste referentiescan
+- Uitgifte
+- Inname
+- Tussentijdse inspectie
+- Gedeeltelijke inspectie
+- Video analyseren
+
+5. LIVE SCANNER
+
+- Groot camerabeeld
+- Opnamestatus
+- Interactieve voertuigweergave
+- Scanpercentage
+- Kwaliteitsindicator
+- Live instructies
+- Mogelijke schade
+- Zaklamp indien ondersteund
+- Pauzeren en hervatten
+- Inspectie afronden
+
+6. ANALYSE
+
+Toon uitsluitend echte verwerkingsstappen.
+
+- Video verwerken
+- Voertuig herkennen
+- Onderdelen lokaliseren
+- Beeldkwaliteit controleren
+- Schade onderzoeken
+- Referentie vergelijken
+- Bewijsmateriaal selecteren
+- Rapport samenstellen
+
+7. RESULTATEN
+
+- Nieuwe schade
+- Bekende schade
+- Onzekere schade
+- Ontbrekende beelden
+- Interactief voertuigmodel
+- Reviewknoppen
+- Rapport exporteren
+
+8. SCHADEDETAILS
+
+- Detailfoto
+- Overzichtsfoto
+- Videomoment
+- Voor-en-naweergave
+- Onderdeel
+- Schadecategorie
+- Zekerheidsinformatie
+- Bevestigen
+- Afwijzen
+- Aanpassen
+
+9. VOERTUIGDOSSIER
+
+- Kenteken
+- Merk en model
+- Kleur
+- Inspectiegeschiedenis
+- Actieve referentie
+- Alle bekende schade
+- Tijdlijn
+- Foto's en video's
+- Reparatiegeschiedenis
+
+10. BEHEERPANEEL
+
+- Gebruikers
+- Rollen
+- Voertuigen
+- Inspecties
+- Rapporten
+- Modelbeheer
+- Annotaties
+- Instellingen
+- Debugcenter
+- Opslagbeheer
+
+11. TESTLAB
+
+Een aparte omgeving voor het testen van AI-modellen en video's.
+
+==================================================
+18. TESTLAB EN A/B-VERGELIJKING
+==================================================
+
+Een belangrijk doel is DEUKER eerlijk kunnen vergelijken met een andere applicatie genaamd DENTRA.
+
+Bouw een ingebouwd testlaboratorium.
+
+Functionaliteiten:
+
+- Eén testvideo uploaden
+- Meerdere testvideo's uploaden
+- Een referentievideo en retourvideo uploaden
+- Testresultaten opslaan
+- Verwachte schade handmatig annoteren
+- Verschillende modelversies vergelijken
+- Detectiedrempels testen
+- Resultaten exporteren
+- Externe resultaten importeren
+- Dezelfde test opnieuw uitvoeren
+
+Ondersteun een onafhankelijk JSON-importformaat voor resultaten van andere scanners.
+
+Maak een vergelijkingstabel met:
+
+- Werkelijk aanwezige schade
+- Correct gevonden schade
+- Gemiste schade
+- Onterechte meldingen
+- Dubbele meldingen
+- Correct herkende bestaande schade
+- Verkeerd als nieuw aangemerkte schade
+- Detectietijd
+- Verwerkingstijd
+- Scan coverage
+- Aantal benodigde heropnames
+- Benodigde menselijke controles
+
+Bereken waar annotaties beschikbaar zijn:
+
+- Precision
+- Recall
+- F1-score
+- mAP50
+- mAP50-95
+- IoU
+- False positives per vehicle
+- False negatives per vehicle
+- Per-class performance
+- Reference matching accuracy
+- Change detection accuracy
+- Calibration error
+
+Maak onderscheid tussen:
+
+- Pixelmetingen
+- Framegerichte metingen
+- Unieke schadegevallen
+- Volledige voertuiginspecties
+
+Voorkom dat dezelfde kras in honderd frames als honderd correct gevonden beschadigingen wordt geteld.
+
+Maak een testset met onder andere:
+
+TEST 01
+Volledig onbeschadigde auto.
+
+TEST 02
+Auto met duidelijke bumperschade.
+
+TEST 03
+Auto met kleine kras.
+
+TEST 04
+Auto met bestaande schade die onveranderd blijft.
+
+TEST 05
+Auto met één nieuwe beschadiging.
+
+TEST 06
+Natte auto met waterdruppels.
+
+TEST 07
+Zwarte auto met sterke reflecties.
+
+TEST 08
+Witte auto in fel zonlicht.
+
+TEST 09
+Velg met stoeprandschade.
+
+TEST 10
+Normale band met zichtbare letters.
+
+TEST 11
+Band met zeepbellen.
+
+TEST 12
+Beschadigde bandwang.
+
+TEST 13
+Toegevoegd tijdelijk voorwerp.
+
+TEST 14
+Gedeeltelijke opname van alleen één onderdeel.
+
+TEST 15
+Te snel opgenomen video.
+
+TEST 16
+Onscherpe video.
+
+TEST 17
+Slechte verlichting.
+
+TEST 18
+Twee vergelijkbare auto's met verschillende kentekens.
+
+TEST 19
+Herstelde schade.
+
+TEST 20
+Bestaande schade die groter is geworden.
+
+Gebruik daadwerkelijk beschikbare en toegestane beelden.
+
+Markeer ontbrekende testgevallen als nog niet uitgevoerd.
+
+Gebruik geen verzonnen benchmarkresultaten.
+
+==================================================
+19. TECHNISCHE ARCHITECTUUR
+==================================================
+
+Ontwikkel een onderhoudbare en modulaire architectuur.
+
+Voorkeursrichting, zelfstandig te beoordelen:
+
+FRONTEND
+
+- React
+- TypeScript
+- Tailwind CSS
+- Progressive Web App
+- Three.js of React Three Fiber
+- Web Workers
+- IndexedDB
+- Camera APIs
+- Responsive mobile-first design
+
+BACKEND
+
+- Python FastAPI of geschikte serveromgeving
+- Node.js indien beter ondersteund
+- Structured APIs
+- Background processing
+- Job queue
+- Model inference service
+- Video processing service
+- Authentication
+- Secure file storage
+
+AI EN VIDEO
+
+- Python
+- PyTorch
+- OpenCV
+- FFmpeg
+- ONNX Runtime
+- Geschikte mobiele inference-engines
+- Gemini API waar functioneel nuttig
+
+DATABASE
+
+Onderzoek Firebase, Supabase, PostgreSQL of andere geschikte oplossingen.
+
+Begin zo goedkoop mogelijk.
+
+Maak de architectuur schaalbaar naar meerdere verhuurbedrijven.
+
+Ontwikkel indien mogelijk een hybride verwerkingsmodel:
+
+ON DEVICE
+
+- Camera
+- Beeldkwaliteit
+- Live tracking
+- Lichte detectie
+- Frameselectie
+- Tijdelijke opslag
+
+SERVER
+
+- Zware schadedetectie
+- Hogeresolutieanalyse
+- Referentievergelijking
+- Complexe segmentatie
+- Rapportgeneratie
+- Modelbeheer
+
+De eerste versie moet ook zonder permanente betaalde GPU-server zoveel mogelijk bruikbaar zijn.
+
+Onderzoek zelfstandig hoe je kosten, latency, privacy en nauwkeurigheid optimaliseert.
+
+Wanneer de ontwikkelomgeving geen Python-backend kan uitvoeren, maak dan een compatibele werkende applicatie binnen de beschikbare omgeving en lever de externe Python-service als zelfstandig uitvoerbare module.
+
+==================================================
+20. DATABASESTRUCTUUR
+==================================================
+
+Ontwerp minimaal de volgende entiteiten:
+
+organizations
+users
+roles
+vehicles
+vehicle_parts
+inspections
+inspection_sessions
+reference_scans
+videos
+frames
+frame_quality
+coverage_reports
+damage_candidates
+damage_instances
+damage_history
+damage_evidence
+damage_reviews
+change_events
+model_versions
+model_evaluations
+training_annotations
+test_cases
+test_runs
+debug_sessions
+audit_logs
+settings
+
+Gebruik:
+
+- Unieke identifiers
+- Foreign keys of gelijkwaardige relaties
+- Created timestamps
+- Updated timestamps
+- Versioning
+- Organization isolation
+- Role-based access
+- Data retention controls
+
+Voorkom dat medewerkers van verschillende verhuurbedrijven elkaars gegevens kunnen bekijken.
+
+==================================================
+21. PRIVACY EN BEVEILIGING
+==================================================
+
+Ontwerp DEUKER voor gebruik binnen Europa.
+
+Implementeer:
+
+- Beveiligde authenticatie
+- Rollen en toegangsrechten
+- Veilige opslag
+- Server-side autorisatie
+- Afgeschermde API-sleutels
+- Beveiligde videotoegang
+- Tijdelijke downloadlinks
+- Logging van belangrijke wijzigingen
+- Instelbare bewaartermijnen
+- Verwijderen van persoonsgegevens
+- Gegevensminimalisatie
+- Back-up en herstelmogelijkheden
+
+Onderzoek het automatisch vervagen van gezichten en kentekens van andere voertuigen in geëxporteerd materiaal.
+
+Bewaar originele bewijsbestanden afzonderlijk en afgeschermd.
+
+Stuur geen vertrouwelijke bedrijfsbeelden naar externe AI-diensten zonder passende configuratie en toestemming.
+
+Plaats nooit geheime API-sleutels in de frontend.
+
+==================================================
+22. RAPPORTGENERATIE
+==================================================
+
+Genereer na iedere inspectie een professioneel Nederlandstalig PDF-rapport.
+
+Inhoud:
+
+- DEUKER-logo
+- Bedrijfsgegevens
+- Inspectienummer
+- Datum en tijd
+- Medewerker
+- Kenteken
+- Merk
+- Model
+- Inspectietype
+- Scanvolledigheid
+- Visueel voertuigoverzicht
+- Nieuwe mogelijke schade
+- Bevestigde schade
+- Bekende schade
+- Onzekere waarnemingen
+- Ontbrekende inspectieonderdelen
+- Bewijsfoto's
+- Referentiebeelden
+- Menselijke beoordeling
+- Gebruikte modelversie
+
+Maak onderscheid tussen AI-waarnemingen en menselijke bevestigingen.
+
+Ondersteun export naar:
+
+- PDF
+- JSON
+- CSV
+- ZIP met bewijsmateriaal
+
+Zorg dat inspecties later reproduceerbaar en controleerbaar zijn.
+
+==================================================
+23. MOBIELE PRESTATIES
+==================================================
+
+De belangrijkste testtelefoon is een iPhone 16.
+
+Optimaliseer specifiek voor mobiel gebruik.
+
+Onderzoek actuele ondersteuning van:
+
+- Safari
+- iOS PWA
+- Camera access
+- MediaRecorder
+- WebCodecs
+- WebGPU
+- WebAssembly
+- Device orientation
+- Torch
+- Autofocus
+- Video playback
+- Lokale opslag
+
+Gebruik feature detection.
+
+Ga niet uit van functies die mogelijk niet beschikbaar zijn.
+
+Voorkom:
+
+- Vastlopende camera
+- Zwart camerabeeld
+- Geheugenproblemen
+- Verloren opnames
+- Vastlopende analyses
+- Onnodig hoge batterijbelasting
+- Oververhitting
+- Dubbele uploads
+- Verkeerde video-oriëntatie
+- Crash bij grote bestanden
+
+Gebruik adaptieve verwerkingskwaliteit.
+
+Zorg dat zware AI-verwerking de camera-interface niet blokkeert.
+
+Maak een duidelijk onderscheid tussen browserfeatures en functies waarvoor later een native iOS-app nodig is.
+
+==================================================
+24. ONTWIKKELDOELSTELLINGEN
+==================================================
+
+Gebruik de volgende waarden als ambitieuze ontwikkeldoelen.
+
+Deze waarden zijn geen al behaalde resultaten.
+
+- Normale inspectie binnen 30 tot 90 seconden.
+- Vloeiende live camerapreview.
+- Live kwaliteitsfeedback met zo laag mogelijke vertraging.
+- Automatische kentekenherkenning.
+- Automatische herkenning van voertuigonderdelen.
+- Zo weinig mogelijk handmatige invoer.
+- Zo weinig mogelijk foutpositieve meldingen.
+- Hoge detectie van daadwerkelijk relevante schade.
+- Betrouwbare herkenning van bestaande schade.
+- Volledig herleidbaar bewijsmateriaal.
+- Zeer lage kosten per inspectie.
+
+Probeer op een representatieve onafhankelijke testset uiteindelijk de volgende onderzoeksdoelen te bereiken:
+
+Precision ≥ 95%
+Recall ≥ 95%
+Known damage matching ≥ 95%
+False positives ≤ 1 per volledige voertuiginspectie
+
+Rapporteer eerlijk wanneer deze doelen niet worden gehaald.
+
+Maak prestaties per schadecategorie inzichtelijk.
+
+==================================================
+25. FOUTAFHANDELING
+==================================================
+
+Implementeer foutafhandeling voor minimaal:
+
+- Geen cameratoestemming
+- Camera niet beschikbaar
+- Geen netwerkverbinding
+- Onderbroken opname
+- Beschadigd videobestand
+- Niet-ondersteunde codec
+- Onvoldoende opslag
+- Mislukte upload
+- Te groot videobestand
+- Geen voertuig zichtbaar
+- Meerdere voertuigen zichtbaar
+- Geen kenteken gevonden
+- Onzekere voertuigidentiteit
+- Geen referentie beschikbaar
+- Onvoldoende vergelijkbare beelden
+- Model niet geladen
+- API-timeout
+- API-quota bereikt
+- Analyse mislukt
+- Onvoldoende scans
+- Te slechte beeldkwaliteit
+
+Geef altijd een begrijpelijke uitleg en concrete herstelactie.
+
+Wanneer een AI-model niet beschikbaar is, geef dit expliciet aan.
+
+Een mislukte analyse mag nooit worden weergegeven als "geen schade gevonden".
+
+==================================================
+26. AUTONOME ONTWIKKELSTRATEGIE
+==================================================
+
+Werk zelfstandig in de volgende fasen.
+
+FASE 1
+Onderzoek beschikbare technologie, huidige beperkingen en geschikte modellen.
+
+FASE 2
+Bouw de complete mobiele applicatie en navigatie.
+
+FASE 3
+Implementeer werkende cameraopname en video-upload.
+
+FASE 4
+Implementeer daadwerkelijke videodecodering en frameanalyse.
+
+FASE 5
+Implementeer kentekenherkenning en voertuigdossiers.
+
+FASE 6
+Implementeer voertuig- en onderdeelherkenning.
+
+FASE 7
+Implementeer scan coverage en live kwaliteitsfeedback.
+
+FASE 8
+Implementeer daadwerkelijk werkende AI-schadedetectie.
+
+FASE 9
+Implementeer slimme referentievergelijking.
+
+FASE 10
+Implementeer automatische bewijsselectie.
+
+FASE 11
+Implementeer schadebeoordeling door medewerkers.
+
+FASE 12
+Implementeer database, opslag en authenticatie.
+
+FASE 13
+Implementeer debugcenter en testlaboratorium.
+
+FASE 14
+Implementeer PDF-rapporten en exports.
+
+FASE 15
+Voer daadwerkelijke functionele tests uit.
+
+FASE 16
+Onderzoek resterende tekortkomingen.
+
+FASE 17
+Verbeter prestaties en betrouwbaarheid.
+
+FASE 18
+Maak de applicatie gereed voor praktijktests en deployment.
+
+Wacht niet na iedere fase op mijn reactie.
+
+Wanneer je een probleem tegenkomt:
+
+1. Onderzoek de oorzaak.
+2. Controleer beschikbare documentatie.
+3. Probeer geschikte oplossingen.
+4. Test de gekozen oplossing.
+5. Controleer op regressies.
+6. Documenteer het resultaat.
+7. Ga verder met de volgende taak.
+
+Wanneer een specifieke taak geblokkeerd is, ga dan verder met alle overige uitvoerbare onderdelen.
+
+==================================================
+27. ONDERZOEK VERDER DAN DEZE PROMPT
+==================================================
+
+Deze specificatie is het uitgangspunt.
+
+Ik verwacht dat jij als zelfstandig AI-engineer ook onderzoekt welke belangrijke technieken, functies en risico's ik zelf nog niet heb bedacht.
+
+Onderzoek specifiek:
+
+- Hoe professionele voertuiginspectiesystemen werken.
+- Hoe commerciële voertuigschadescanners worden gevalideerd.
+- Hoe schade onder wisselende verlichting wordt herkend.
+- Hoe subtiele deuken via reflectievervorming zichtbaar worden.
+- Hoe kleine krassen beter worden gevonden.
+- Hoe normale onderdelen van schade worden onderscheiden.
+- Hoe verschillende inspecties geometrisch worden uitgelijnd.
+- Hoe één voertuig betrouwbaar wordt gevolgd.
+- Hoe visuele veranderingen het beste worden beoordeeld.
+- Hoe daadwerkelijke schadegevallen worden samengevoegd.
+- Hoe mobiele uitvoering sneller en goedkoper kan.
+- Hoe het systeem minder afhankelijk wordt van cloud-AI.
+- Hoe de eerste gebruiker zonder uitgebreide instructies een goede scan kan uitvoeren.
+
+Onderzoek indien beschikbaar openbare informatie over onder andere:
+
+- UVeye
+- Ravin AI
+- Tractable
+- Inspektlabs
+- WeProov
+- Monk AI
+- ProovStation
+
+Gebruik openbare kennis en zelfstandig ontwikkelde oplossingen.
+
+Kopieer geen beschermde broncode, modellen of bedrijfsgegevens.
+
+Houd een onderzoeksregister bij met:
+
+- Bron
+- Datum
+- Onderzochte techniek
+- Verwacht voordeel
+- Werkelijke implementatiestatus
+- Testresultaten
+- Beperkingen
+- Vervolgactie
+
+Wanneer internetonderzoek niet beschikbaar is, vermeld dat eerlijk en werk verder met de beschikbare mogelijkheden.
+
+==================================================
+28. AUTOMATISCHE PROJECTDOCUMENTATIE
+==================================================
+
+Maak in het project minimaal de volgende bestanden:
+
+README.md
+ARCHITECTURE.md
+PROJECT_STATUS.md
+RESEARCH_LOG.md
+MODEL_REGISTRY.md
+DATASET_REGISTRY.md
+TEST_RESULTS.md
+KNOWN_ISSUES.md
+ROADMAP.md
+DEPLOYMENT.md
+PRIVACY.md
+API_DOCUMENTATION.md
+CHANGELOG.md
+NEXT_STEPS.md
+
+Houd deze bestanden actueel tijdens de ontwikkeling.
+
+Sla beslissingen en openstaande problemen op zodat een volgende AI-sessie zelfstandig kan doorgaan zonder dat ik het volledige project opnieuw hoef uit te leggen.
+
+Gebruik duidelijke statussen:
+
+IMPLEMENTED
+TESTED
+PARTIALLY_IMPLEMENTED
+EXPERIMENTAL
+BLOCKED
+NOT_STARTED
+
+Een functie mag uitsluitend TESTED krijgen wanneer deze daadwerkelijk getest is.
+
+==================================================
+29. DEFINITIE VAN EEN WERKENDE VERSIE
+==================================================
+
+De eerste bruikbare versie van DEUKER is pas klaar wanneer ik minimaal:
+
+1. De applicatie op mijn telefoon kan openen.
+2. Een kenteken kan scannen of invoeren.
+3. Een voertuig kan registreren.
+4. Een echte video kan opnemen.
+5. Een bestaande video kan uploaden.
+6. De video daadwerkelijk kan laten analyseren.
+7. De geselecteerde frames kan bekijken.
+8. Kan zien welke onderdelen zijn vastgelegd.
+9. Echte AI-waarnemingen kan ontvangen.
+10. Mogelijke schade kan bevestigen of afwijzen.
+11. Een referentie kan opslaan.
+12. Een tweede video met die referentie kan vergelijken.
+13. Nieuwe en bestaande schade afzonderlijk kan bekijken.
+14. Bewijsmateriaal kan openen.
+15. Een inspectierapport kan downloaden.
+16. Technische debuggegevens kan bekijken.
+17. Debuggegevens kan exporteren.
+18. Dezelfde video opnieuw kan testen.
+19. Handmatig gemiste schade kan toevoegen.
+20. Kan achterhalen welke AI daadwerkelijk is uitgevoerd.
+
+Controleer deze punten afzonderlijk.
+
+==================================================
+30. ABSOLUTE REGELS
+==================================================
+
+Gebruik nooit:
+
+- Nepdetecties
+- Willekeurige schadecoördinaten
+- Hardcoded AI-resultaten
+- Fictieve modelprestaties
+- Neptrainingslogs
+- Gesimuleerde scanvoortgang
+- Willekeurige confidence scores
+- Verzonnen voertuiggegevens
+- Een standaardrapport dat onafhankelijk van de video verschijnt
+- Een automatisch positief resultaat wanneer analyse mislukt
+
+Een demonstratiemodus mag uitsluitend bestaan wanneer deze duidelijk als demonstratie is gemarkeerd en volledig gescheiden is van echte inspecties.
+
+Bewijs is belangrijker dan een indrukwekkende interface.
+
+Een eerlijke melding dat iets niet beoordeeld kan worden is waardevoller dan een onterechte schadebeoordeling.
+
+==================================================
+31. START NU
+==================================================
+
+Begin nu met het daadwerkelijk ontwikkelen van DEUKER.
+
+Gebruik de beschikbare programmeeromgeving, tools, modellen en onderzoeksfuncties maximaal.
+
+Neem zelfstandig beslissingen.
+
+Onderzoek ontbrekende kennis.
+
+Werk verder dan de technieken uit deze prompt.
+
+Bouw alle haalbare functionaliteit direct in het project.
+
+Controleer je eigen code.
+
+Voer tests uit.
+
+Los fouten op.
+
+Verbeter het ontwerp.
+
+Optimaliseer de AI-pipeline.
+
+Zorg dat de applicatie daadwerkelijk bruikbaar wordt op mijn iPhone 16.
+
+Mijn bedoeling is dat jij zoveel mogelijk zelfstandig uitvoert, zodat ik mij kan richten op het testen met echte voertuigen.
+
+Geef aan het einde een overzicht van:
+
+1. Wat daadwerkelijk is gebouwd.
+2. Wat daadwerkelijk is getest.
+3. Welke AI-modellen daadwerkelijk worden gebruikt.
+4. Welke resultaten daadwerkelijk zijn gemeten.
+5. Welke onderdelen nog experimenteel zijn.
+6. Welke technische beperkingen bestaan.
+7. Waar ik de applicatie kan openen.
+8. Welke externe configuratie nog noodzakelijk is.
+
+Stop niet bij een projectplan.
+
+START BUILDING DEUKER NOW.

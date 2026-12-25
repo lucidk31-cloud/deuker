@@ -1,0 +1,6 @@
+{
+  "name": "DEUKER",
+  "description": "AI-gestuurd voertuiginspectie- en schade-intelligentieplatform voor Europese autoverhuurbedrijven.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,8 @@
+# DEUKER — Bekende Beperkingen & Openstaande Punten (KNOWN_ISSUES)
+
+1. **Betaalde Gemini-modellen (`BLOCKED`)**: `gemini-4-carbon` (`thinking_level: high`) en `deep-research-preview-04-2026` zijn server-side volledig geïmplementeerd, maar vereisen een betaalde Gemini API-sleutel in Instellingen > Secrets. Zonder betaalde sleutel werkt de standaard route via `gemini-helium`.
+2. **Geen getrainde eigen YOLO/ONNX-gewichten (`NOT_STARTED`)**: De Python ML-module in `/python-service/` bevat alle trainings-, validatie- en exportscripts plus FastAPI-server, maar er zijn nog geen gewichten getraind op CarDD/VehiDE/eigen verhuurdata.
+3. **Bandenspanning en profieldiepte op RGB (`EXPERIMENTAL`)**: Op basis van een gewone RGB-smartphonevideo kan geen juridisch of veiligheidstechnisch definitieve uitspraak worden gedaan over bandenspanning, interne karkasschade of exacte profieldiepte. DEUKER toont daarom altijd een verplichte veiligheidsdisclaimer.
+4. **Geen fysieke mm/cm-meting**: Zonder kalibratiereferentie of LiDAR-dieptekaart in de browser rapporteert DEUKER uitsluitend indicatieve grootteklassen (`klein`, `middelgroot`, `groot`, `onbekend`).
+5. **Safari iOS camera-beperkingen**: `torch` (zaklamp) en `MediaRecorder`-codecs zijn afhankelijk van de iOS Safari-versie en vereisen een beveiligde HTTPS-context. Bij ontbrekende camera-ondersteuning biedt DEUKER direct een video/foto-upload fallback.
+6. **Grote videobestanden blijven lokaal**: Originele video's en hoge-resolutie frames worden opgeslagen in de lokale browser-IndexedDB en niet geüpload naar Cloud Firestore (vanwege de 1 MB documentlimiet). Voor cloud-video-archivering over meerdere apparaten is koppeling met een object-storage (zoals Cloud Storage / EU-bucket) nodig.

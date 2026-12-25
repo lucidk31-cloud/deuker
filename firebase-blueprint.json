@@ -1,0 +1,248 @@
+{
+  "entities": {
+    "Organization": {
+      "title": "Organization",
+      "description": "Car rental organization tenant with strict data isolation.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "country": { "type": "string", "minLength": 2, "maxLength": 3, "pattern": "^[A-Z]{2,3}$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "retentionDays": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "country", "ownerId", "retentionDays", "createdAt", "updatedAt"]
+    },
+    "OrganizationMember": {
+      "title": "OrganizationMember",
+      "description": "Role-based membership linking a user to an organization.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "role": { "type": "string", "enum": ["admin", "manager", "inspector", "viewer"] },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "role", "active", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Non-PII operational user profile.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["displayName", "organizationId", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document accessible only to owner or admin.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "locale": { "type": "string", "maxLength": 16 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "locale", "updatedAt"]
+    },
+    "Vehicle": {
+      "title": "Vehicle",
+      "description": "Individual rental vehicle with independent internal ID and RDW data.",
+      "type": "object",
+      "properties": {
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "plate": { "type": "string", "minLength": 2, "maxLength": 20, "pattern": "^[A-Z0-9\\-]+$" },
+        "make": { "type": "string", "maxLength": 80 },
+        "model": { "type": "string", "maxLength": 120 },
+        "color": { "type": "string", "maxLength": 60 },
+        "bodyType": { "type": "string", "enum": ["hatchback", "sedan", "suv", "stationwagen", "coupe", "cabriolet", "bestelbus", "personenbus", "ev"] },
+        "fuelType": { "type": "string", "maxLength": 60 },
+        "firstRegistration": { "type": "string", "maxLength": 32 },
+        "activeReferenceId": { "type": "string", "maxLength": 128 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["organizationId", "plate", "make", "model", "bodyType", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Inspection": {
+      "title": "Inspection",
+      "description": "Immutable inspection session record linked to a vehicle.",
+      "type": "object",
+      "properties": {
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "vehicleId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "inspectionType": { "type": "string", "enum": ["first_reference", "checkout", "checkin", "interim", "partial", "video_analysis"] },
+        "status": { "type": "string", "enum": ["recording", "analyzing", "review_required", "completed", "failed"] },
+        "modelVersion": { "type": "string", "maxLength": 80 },
+        "coveragePercent": { "type": "number" },
+        "isPartialScan": { "type": "boolean" },
+        "newDamageCount": { "type": "number" },
+        "knownDamageCount": { "type": "number" },
+        "uncertainCount": { "type": "number" },
+        "summary": { "type": "string", "maxLength": 4000 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["organizationId", "vehicleId", "inspectionType", "status", "modelVersion", "coveragePercent", "isPartialScan", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ReferenceScan": {
+      "title": "ReferenceScan",
+      "description": "Versioned baseline visual memory for a specific vehicle, active only after human confirmation.",
+      "type": "object",
+      "properties": {
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "vehicleId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "inspectionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "version": { "type": "number" },
+        "active": { "type": "boolean" },
+        "confirmedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["organizationId", "vehicleId", "inspectionId", "version", "active", "confirmedBy", "createdAt", "updatedAt"]
+    },
+    "DamageInstance": {
+      "title": "DamageInstance",
+      "description": "Verified or candidate vehicle damage finding with comparison and review state.",
+      "type": "object",
+      "properties": {
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "vehicleId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "inspectionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "partId": { "type": "string", "maxLength": 80 },
+        "side": { "type": "string", "enum": ["front", "left", "right", "rear", "top", "wheels"] },
+        "category": { "type": "string", "maxLength": 80 },
+        "comparisonStatus": { "type": "string", "enum": ["NEW_DAMAGE", "KNOWN_DAMAGE", "POSSIBLY_WORSENED", "POSSIBLY_REPAIRED", "UNCERTAIN_CHANGE", "UNEXPECTED_VISUAL_CHANGE", "INSUFFICIENT_EVIDENCE", "NO_VISIBLE_CHANGE", "UNINSPECTED"] },
+        "reviewStatus": { "type": "string", "enum": ["pending", "confirmed", "rejected_no_damage", "known_existing", "wrong_part", "wrong_category", "reflection", "dirt", "insufficient_visibility", "manual_added"] },
+        "sizeClass": { "type": "string", "enum": ["klein", "middelgroot", "groot", "onbekend"] },
+        "confidence": { "type": "number" },
+        "timestampSec": { "type": "number" },
+        "modelVersion": { "type": "string", "maxLength": 80 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["organizationId", "vehicleId", "inspectionId", "partId", "side", "category", "comparisonStatus", "reviewStatus", "sizeClass", "confidence", "timestampSec", "modelVersion", "createdBy", "createdAt", "updatedAt"]
+    },
+    "TestRun": {
+      "title": "TestRun",
+      "description": "Measured benchmark run in TestLab comparing DEUKER against imported scanner results.",
+      "type": "object",
+      "properties": {
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "testCaseId": { "type": "string", "maxLength": 40 },
+        "scannerName": { "type": "string", "maxLength": 80 },
+        "modelVersion": { "type": "string", "maxLength": 80 },
+        "processingMs": { "type": "number" },
+        "coveragePercent": { "type": "number" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["organizationId", "testCaseId", "scannerName", "modelVersion", "processingMs", "coveragePercent", "createdBy", "createdAt"]
+    },
+    "TrainingAnnotation": {
+      "title": "TrainingAnnotation",
+      "description": "Human-reviewed active learning correction or hard negative example.",
+      "type": "object",
+      "properties": {
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "inspectionId": { "type": "string", "maxLength": 128 },
+        "partId": { "type": "string", "maxLength": 80 },
+        "category": { "type": "string", "maxLength": 80 },
+        "isHardNegative": { "type": "boolean" },
+        "consentGranted": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["organizationId", "inspectionId", "partId", "category", "isHardNegative", "consentGranted", "createdBy", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable GDPR & operational audit log entry.",
+      "type": "object",
+      "properties": {
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "maxLength": 120 },
+        "entityType": { "type": "string", "maxLength": 60 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["organizationId", "actorId", "action", "entityType", "entityId", "createdAt"]
+    },
+    "OrganizationSetting": {
+      "title": "OrganizationSetting",
+      "description": "Tenant-level privacy, retention, and AI consent configuration.",
+      "type": "object",
+      "properties": {
+        "organizationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "retentionDays": { "type": "number" },
+        "allowExternalAi": { "type": "boolean" },
+        "blurFacesAndPlates": { "type": "boolean" },
+        "activeModelVersion": { "type": "string", "maxLength": 80 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["organizationId", "retentionDays", "allowExternalAi", "blurFacesAndPlates", "activeModelVersion", "updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Operational non-PII user profiles keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII records readable only by owner or system admin."
+    },
+    "/organizations/{orgId}": {
+      "schema": { "$ref": "#/entities/Organization" },
+      "description": "Car rental organizations providing strict multi-tenant isolation."
+    },
+    "/organizations/{orgId}/members/{userId}": {
+      "schema": { "$ref": "#/entities/OrganizationMember" },
+      "description": "Role-based organization membership records."
+    },
+    "/organizations/{orgId}/vehicles/{vehicleId}": {
+      "schema": { "$ref": "#/entities/Vehicle" },
+      "description": "Vehicles scoped strictly to their organization."
+    },
+    "/organizations/{orgId}/inspections/{inspectionId}": {
+      "schema": { "$ref": "#/entities/Inspection" },
+      "description": "Inspection sessions scoped strictly to their organization."
+    },
+    "/organizations/{orgId}/referenceScans/{refId}": {
+      "schema": { "$ref": "#/entities/ReferenceScan" },
+      "description": "Versioned reference scans per vehicle."
+    },
+    "/organizations/{orgId}/damages/{damageId}": {
+      "schema": { "$ref": "#/entities/DamageInstance" },
+      "description": "Damage candidates and human-reviewed damage instances."
+    },
+    "/organizations/{orgId}/testRuns/{runId}": {
+      "schema": { "$ref": "#/entities/TestRun" },
+      "description": "Measured TestLab runs for DEUKER and external benchmark imports."
+    },
+    "/organizations/{orgId}/annotations/{annotationId}": {
+      "schema": { "$ref": "#/entities/TrainingAnnotation" },
+      "description": "Human feedback and active learning annotations."
+    },
+    "/organizations/{orgId}/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Append-only operational and GDPR audit log."
+    },
+    "/organizations/{orgId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/OrganizationSetting" },
+      "description": "Organization privacy, retention, and active AI model configuration."
+    }
+  }
+}
