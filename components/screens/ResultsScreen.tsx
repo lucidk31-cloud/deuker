@@ -29,6 +29,34 @@ import { DamageInstance } from '@/lib/types';
 
 type ResultTab = 'new' | 'known' | 'uncertain' | 'missing' | 'frames' | 'summary';
 
+const INSPECTION_STATUS_LABELS: Record<string, string> = {
+  completed: 'Voltooid',
+  review_required: 'Controle vereist',
+  failed: 'Mislukt',
+  in_progress: 'Bezig',
+};
+
+const COMPARISON_STATUS_LABELS: Record<string, string> = {
+  NEW_DAMAGE: 'Nieuwe schade',
+  KNOWN_DAMAGE: 'Bekende schade',
+  POSSIBLY_WORSENED: 'Mogelijk verergerd',
+  UNCERTAIN_CHANGE: 'Onzekere verandering',
+  UNEXPECTED_VISUAL_CHANGE: 'Visuele afwijking',
+  POSSIBLY_REPAIRED: 'Mogelijk hersteld',
+  INSUFFICIENT_EVIDENCE: 'Onvoldoende bewijs',
+};
+
+const REVIEW_STATUS_LABELS: Record<string, string> = {
+  pending: 'Te controleren',
+  confirmed: 'Bevestigd',
+  manual_added: 'Handmatig toegevoegd',
+  rejected_no_damage: 'Afgewezen (geen schade)',
+  reflection: 'Afgewezen (reflectie)',
+  dirt: 'Afgewezen (vuil/water)',
+  known_existing: 'Bestaande schade',
+  insufficient_visibility: 'Onvoldoende zichtbaar',
+};
+
 export function ResultsScreen() {
   const {
     workspace,
@@ -156,23 +184,25 @@ export function ResultsScreen() {
                 <button
                   type="button"
                   onClick={() => openDamage(d.id)}
-                  className="relative w-full sm:w-40 h-28 rounded-lg overflow-hidden border border-white/10 shrink-0 bg-black group"
+                  className="relative w-full sm:w-44 h-32 rounded-lg overflow-hidden border border-white/10 shrink-0 bg-black flex items-center justify-center group"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={frame.dataUrl}
-                    alt={`${d.partLabel} ${d.categoryLabel}`}
-                    className="w-full h-full object-cover"
-                  />
-                  <div
-                    className="absolute border-2 border-[#FF6A00] pointer-events-none"
-                    style={{
-                      left: `${d.bbox.x * 100}%`,
-                      top: `${d.bbox.y * 100}%`,
-                      width: `${d.bbox.width * 100}%`,
-                      height: `${d.bbox.height * 100}%`,
-                    }}
-                  />
+                  <div className="relative inline-block max-w-full max-h-full">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={frame.dataUrl}
+                      alt={`${d.partLabel} ${d.categoryLabel}`}
+                      className="block max-h-32 max-w-full w-auto h-auto"
+                    />
+                    <div
+                      className="absolute border-2 border-[#FF6A00] bg-[#FF6A00]/15 pointer-events-none"
+                      style={{
+                        left: `${d.bbox.x * 100}%`,
+                        top: `${d.bbox.y * 100}%`,
+                        width: `${d.bbox.width * 100}%`,
+                        height: `${d.bbox.height * 100}%`,
+                      }}
+                    />
+                  </div>
                   <span className="absolute bottom-1 right-1 rounded bg-black/80 px-1.5 py-0.5 font-mono text-[10px] text-white">
                     {d.timestampSec.toFixed(1)}s
                   </span>
@@ -189,9 +219,12 @@ export function ResultsScreen() {
                     >
                       {d.partLabel} · {d.categoryLabel}
                     </button>
-                    <div className="text-[11px] font-mono text-[#9198A1] mt-0.5">
-                      {d.comparisonStatus} · Score {Math.round(d.detectionScore * 100)}% ({d.modelVersion}) · Grootte:{' '}
-                      {d.sizeClass} · {d.supportTier === 'experimental' ? 'EXPERIMENTEEL' : 'Ondersteund'}
+                    <div className="text-[11px] text-[#9198A1] mt-0.5">
+                      <span className="text-white/90 font-medium">
+                        {COMPARISON_STATUS_LABELS[d.comparisonStatus] || d.comparisonStatus}
+                      </span>{' '}
+                      · Zekerheid <span className="font-mono text-white">{Math.round(d.detectionScore * 100)}%</span> · Grootte:{' '}
+                      {d.sizeClass}
                     </div>
                   </div>
                   <div
@@ -205,7 +238,7 @@ export function ResultsScreen() {
                           : 'text-[#F59E0B]'
                     }`}
                   >
-                    Review: {d.reviewStatus}
+                    {REVIEW_STATUS_LABELS[d.reviewStatus] || d.reviewStatus}
                   </div>
                 </div>
 
@@ -266,15 +299,15 @@ export function ResultsScreen() {
               Inspectieresultaat · {inspection.vehiclePlate}
             </h1>
             <span
-              className={`text-xs font-mono font-semibold ${
+              className={`rounded-md border px-2 py-0.5 text-xs font-semibold ${
                 inspection.status === 'failed'
-                  ? 'text-[#EF4444]'
+                  ? 'border-[#EF4444]/40 bg-[#EF4444]/10 text-[#FCA5A5]'
                   : inspection.status === 'review_required'
-                    ? 'text-[#F59E0B]'
-                    : 'text-[#22C55E]'
+                    ? 'border-[#F59E0B]/40 bg-[#F59E0B]/10 text-[#FDE68A]'
+                    : 'border-[#22C55E]/40 bg-[#22C55E]/10 text-[#86EFAC]'
               }`}
             >
-              [{inspection.status.toUpperCase()}]
+              {INSPECTION_STATUS_LABELS[inspection.status] || inspection.status}
             </span>
           </div>
           <p className="text-xs text-[#9198A1] mt-1">

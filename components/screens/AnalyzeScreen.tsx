@@ -5,11 +5,11 @@ import { AlertTriangle, ArrowRight, CheckCircle2, Circle, Loader2, RotateCcw } f
 import { useDeuker } from '@/components/DeukerProvider';
 
 const PIPELINE_STEPS = [
-  'Video verwerken & adaptieve keyframes kiezen',
-  'Voertuig en onderdelen herkennen',
+  'Video of begeleide HD-opnames verwerken',
   'Beeldkwaliteit, scherpte & reflectie meten',
-  'Schade detecteren (Eigen CV + optionele AI-verificatie)',
-  'Referentie vergelijken & dekking berekenen',
+  'Fase 1: Schade- en onderdeeldetectie',
+  'Fase 2: Ingezoomde close-up verificatie & reflectiefilter',
+  'Referentie vergelijken & 3D-dekking berekenen',
   'Bewijs, 3D-status en rapport genereren',
 ];
 

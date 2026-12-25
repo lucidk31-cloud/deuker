@@ -282,8 +282,8 @@ export function detectDamageInBuffer(
     }
   }
 
-  // Stage 3: Integral images for glare-masked local illumination, chroma & texture baselines
   const bgRadius = Math.max(7, Math.min(22, Math.round(Math.min(width, height) * 0.085)));
+  const coarseRadius = Math.max(bgRadius + 8, Math.min(64, Math.round(Math.min(width, height) * 0.22)));
   const texRadius = Math.max(5, Math.min(14, Math.round(Math.min(width, height) * 0.045)));
   const intW = buildIntegralImage(nonGlareFloat, width, height);
   const intY = buildIntegralImage(maskedY, width, height);
@@ -292,13 +292,12 @@ export function detectDamageInBuffer(
   const intCb = buildIntegralImage(maskedCb, width, height);
   const intGrad = buildIntegralImage(gradMag, width, height);
 
-  const maskedMean = (integral: Float64Array, x: number, y: number): number => {
-    const wSum = boxMean(intW, width, height, x, y, bgRadius);
+  const maskedMean = (integral: Float64Array, x: number, y: number, radius = bgRadius): number => {
+    const wSum = boxMean(intW, width, height, x, y, radius);
     if (wSum <= 0.05) return 0;
-    return boxMean(integral, width, height, x, y, bgRadius) / wSum;
+    return boxMean(integral, width, height, x, y, radius) / wSum;
   };
 
-  // Stage 4: Residual anomaly mask
   const borderMargin = Math.max(3, Math.round(Math.min(width, height) * 0.03));
   const diffYArr = new Float32Array(pixelCount);
   const chromaDeltaArr = new Float32Array(pixelCount);
@@ -307,6 +306,7 @@ export function detectDamageInBuffer(
 
   const gradFloor = 24 * sensScale;
   const diffFloor = 20 * sensScale;
+  const coarseDiffFloor = 28 * sensScale;
   const chromaFloor = 26 * sensScale;
 
   for (let y = borderMargin; y < height - borderMargin; y++) {
@@ -314,16 +314,18 @@ export function detectDamageInBuffer(
       const idx = y * width + x;
       if (glareMask[idx]) continue;
 
-      const localMeanY = maskedMean(intY, x, y);
-      // Skip pitch-black wheel wells / cavities / underbody shadows
+      const localMeanY = maskedMean(intY, x, y, bgRadius);
       if (localMeanY < 14) continue;
 
-      const dy = smoothY[idx] - localMeanY;
+      const dyFine = smoothY[idx] - localMeanY;
+      const coarseMeanY = maskedMean(intY, x, y, coarseRadius);
+      const dyCoarse = smoothY[idx] - coarseMeanY;
+      const dy = Math.abs(dyCoarse) > Math.abs(dyFine) * 1.35 ? dyCoarse : dyFine;
       diffYArr[idx] = dy;
 
-      const lcr = maskedMean(intCr, x, y);
-      const lcg = maskedMean(intCg, x, y);
-      const lcb = maskedMean(intCb, x, y);
+      const lcr = maskedMean(intCr, x, y, bgRadius);
+      const lcg = maskedMean(intCg, x, y, bgRadius);
+      const lcb = maskedMean(intCb, x, y, bgRadius);
       const cd = Math.hypot(chanCr[idx] - lcr, chanCg[idx] - lcg, chanCb[idx] - lcb);
       chromaDeltaArr[idx] = cd;
 
@@ -331,8 +333,10 @@ export function detectDamageInBuffer(
       const localEdge = boxMean(intGrad, width, height, x, y, texRadius);
 
       const isSharpAnomaly =
-        gMag > Math.max(gradFloor, localEdge * 2.15 + 10) && Math.abs(dy) > 15 * sensScale;
-      const isShadingAnomaly = Math.abs(dy) > diffFloor && localEdge < 28;
+        gMag > Math.max(gradFloor, localEdge * 2.15 + 10) && Math.abs(dyFine) > 15 * sensScale;
+      const isShadingAnomaly =
+        (Math.abs(dyFine) > diffFloor && localEdge < 28) ||
+        (Math.abs(dyCoarse) > coarseDiffFloor && localEdge < 22);
       const isChromaAnomaly = cd > chromaFloor && localEdge < 34;
 
       if (isSharpAnomaly || isShadingAnomaly || isChromaAnomaly) {
@@ -342,11 +346,10 @@ export function detectDamageInBuffer(
     }
   }
 
-  // Stage 5: Connected-component labeling (8-connected via queue BFS)
   const visited = new Uint8Array(pixelCount);
   const queue = new Int32Array(pixelCount);
   const minArea = Math.max(8, Math.round(pixelCount * 0.00018));
-  const maxBboxAreaRatio = 0.42;
+  const maxBboxAreaRatio = 0.55;
 
   interface RawComp {
     bbox: BoundingBox;
@@ -461,7 +464,11 @@ export function detectDamageInBuffer(
       const bboxAreaRatio = (bw * bh) / pixelCount;
       const areaRatio = area / pixelCount;
 
-      if (bboxAreaRatio > maxBboxAreaRatio) {
+      const spansOuterFrameBand =
+        (bw / width > 0.78 && (minY <= borderMargin + 2 || maxY >= height - borderMargin - 3)) ||
+        (bh / height > 0.78 && (minX <= borderMargin + 2 || maxX >= width - borderMargin - 3));
+
+      if (bboxAreaRatio > maxBboxAreaRatio || spansOuterFrameBand) {
         rejected.push({
           bbox: {
             x: Number((minX / width).toFixed(4)),
@@ -471,7 +478,7 @@ export function detectDamageInBuffer(
           },
           reason: 'factory_edge_or_border',
           confidence: 0.25,
-          explanation: 'Regio beslaat een groot deel van het frame (waarschijnlijk voertuigcontour of achtergrondrand).',
+          explanation: 'Regio beslaat een achtergrondband of groot deel van de beeldrand (lucht, asfalt of voertuigcontour).',
         });
         continue;
       }

@@ -61,10 +61,19 @@ import {
   extractFrameFromImageFile,
 } from '@/lib/engine/frame-analyzer';
 import {
+  cropCandidatePatchFromDataUrl,
+  normalizeModelBoundingBox,
+} from '@/lib/engine/bbox-utils';
+import {
   detectDamageFromFrameDataUrl,
   localCVDetectionsToCandidates,
 } from '@/lib/engine/local-cv-detector';
-import { ALL_VEHICLE_PARTS, getCategoryDefinition, getPartLabel } from '@/lib/vehicle-catalog';
+import {
+  ALL_VEHICLE_PARTS,
+  DAMAGE_CATEGORIES,
+  getCategoryDefinition,
+  getPartLabel,
+} from '@/lib/vehicle-catalog';
 
 export type AnalysisMode = 'local_cv' | 'hybrid_helium' | 'carbon_high';
 
@@ -162,6 +171,7 @@ interface DeukerContextValue {
     inspectionType: InspectionType;
     mediaBlob: Blob;
     isImage?: boolean;
+    preCapturedFrames?: ExtractedFrame[];
     useCarbonHighThinking?: boolean;
     analysisMode?: AnalysisMode;
     cameraTelemetry?: Partial<CameraTelemetryInput>;
@@ -627,7 +637,20 @@ export function DeukerProvider({ children }: { children: React.ReactNode }) {
       let videoHeight = 0;
 
       try {
-        if (params.isImage && params.mediaBlob instanceof File) {
+        if (params.preCapturedFrames && params.preCapturedFrames.length > 0) {
+          frames = params.preCapturedFrames.slice(0, 12);
+          durationSec = Number(
+            Math.max(0, frames[frames.length - 1]?.timestampSec ?? 0).toFixed(2),
+          );
+          videoWidth = frames[0]?.width || 1280;
+          videoHeight = frames[0]?.height || 720;
+          setAnalysisProgress((prev) => ({
+            ...prev,
+            stepIndex: 0,
+            percent: 34,
+            detail: `${frames.length} haarscherpe begeleide HD-opnames gereed voor analyse...`,
+          }));
+        } else if (params.isImage && params.mediaBlob instanceof File) {
           const single = await extractFrameFromImageFile(params.mediaBlob);
           frames = [single];
           durationSec = 0;
@@ -635,7 +658,7 @@ export function DeukerProvider({ children }: { children: React.ReactNode }) {
           videoHeight = single.height;
         } else {
           const extracted = await extractAdaptiveFramesFromVideo(params.mediaBlob, {
-            maxFrames: 10,
+            maxFrames: 12,
             targetWidth: 1280,
             onProgress: (pct, detail) => {
               setAnalysisProgress((prev) => ({
@@ -657,8 +680,9 @@ export function DeukerProvider({ children }: { children: React.ReactNode }) {
           throw new Error('Geen bruikbare frames konden worden geëxtraheerd uit het bestand.');
         }
 
-        // Persist original media blob in IndexedDB for timestamp playback
-        await saveVideoBlob(inspectionId, params.mediaBlob);
+        if (params.mediaBlob && params.mediaBlob.size > 0) {
+          await saveVideoBlob(inspectionId, params.mediaBlob);
+        }
         await clearRecordingRecovery();
         setRecoveryDraft(null);
       } catch (err) {
@@ -676,17 +700,6 @@ export function DeukerProvider({ children }: { children: React.ReactNode }) {
         throw err;
       }
 
-      // Step 2 & 3: Measured image quality summary + built-in local CV damage detection (NO AI needed)
-      setAnalysisProgress({
-        active: true,
-        stepIndex: 2,
-        stepLabel: 'Beeldkwaliteit & Eigen CV-schadedetectie',
-        detail: `Eigen CV-engine (zonder AI) analyseert ${frames.length} keyframes (${skippedCount} overgeslagen)...`,
-        percent: 45,
-        error: null,
-        inspectionId,
-      });
-
       const avgMetric = (fn: (f: ExtractedFrame) => number) =>
         Number((frames.reduce((s, f) => s + fn(f), 0) / Math.max(1, frames.length)).toFixed(3));
 
@@ -699,9 +712,6 @@ export function DeukerProvider({ children }: { children: React.ReactNode }) {
         avgEffectiveResolution: avgMetric((f) => f.quality.effectiveResolution),
       };
 
-      const localCvStart = performance.now();
-      const localCvCandidates: RawDetectionCandidate[] = [];
-      let localCvRejectedCount = 0;
       const localCvRejectedEntries: Array<{
         id: string;
         frameId: string;
@@ -709,90 +719,86 @@ export function DeukerProvider({ children }: { children: React.ReactNode }) {
         partId: string;
         category: string;
         confidence: number;
-        reason: 'possible_reflection' | 'tire_lettering_or_tread_pattern' | 'below_confidence_threshold' | 'factory_seam_or_sensor';
+        reason:
+          | 'possible_reflection'
+          | 'tire_lettering_or_tread_pattern'
+          | 'below_confidence_threshold'
+          | 'factory_seam_or_sensor'
+          | 'water_droplet_or_soap_bubble';
         explanation: string;
       }> = [];
+      let localCvRejectedCount = 0;
 
-      for (const frame of frames) {
-        try {
-          const cvRes = await detectDamageFromFrameDataUrl(frame.dataUrl, {
-            sensitivity: 'balanced',
-            minConfidence: 0.44,
-            maxDetections: 6,
-            analysisWidth: 320,
-          });
-          localCvCandidates.push(
-            ...localCVDetectionsToCandidates({
-              frameId: frame.id,
-              timestampSec: frame.timestampSec,
-              detections: cvRes.detections,
-              defaultPartId: 'front_bumper',
-              defaultSide: 'front',
-            }),
-          );
-          localCvRejectedCount += cvRes.rejected.length;
-          cvRes.rejected.slice(0, 4).forEach((rej, rIdx) => {
-            localCvRejectedEntries.push({
-              id: `cvrej-${frame.id}-${rIdx + 1}`,
-              frameId: frame.id,
-              timestampSec: frame.timestampSec,
-              partId: 'onbekend',
-              category: 'ruisfilter',
-              confidence: rej.confidence,
-              reason:
-                rej.reason === 'possible_reflection'
-                  ? 'possible_reflection'
-                  : rej.reason === 'repetitive_texture'
-                    ? 'tire_lettering_or_tread_pattern'
-                    : rej.reason === 'factory_edge_or_border'
-                      ? 'factory_seam_or_sensor'
-                      : 'below_confidence_threshold',
-              explanation: `[Eigen CV] ${rej.explanation}`,
+      const runLocalCvFallback = async (): Promise<RawDetectionCandidate[]> => {
+        const localCvStart = performance.now();
+        const found: RawDetectionCandidate[] = [];
+        for (const frame of frames) {
+          try {
+            const cvRes = await detectDamageFromFrameDataUrl(frame.dataUrl, {
+              sensitivity: 'balanced',
+              minConfidence: 0.46,
+              maxDetections: 6,
+              analysisWidth: 320,
             });
-          });
-        } catch (err) {
-          errors.push(
-            `Eigen CV-analyse mislukt op frame ${frame.id}: ${err instanceof Error ? err.message : 'onbekende fout'}`,
-          );
+            found.push(
+              ...localCVDetectionsToCandidates({
+                frameId: frame.id,
+                timestampSec: frame.timestampSec,
+                detections: cvRes.detections,
+                defaultPartId: 'front_bumper',
+                defaultSide: 'front',
+              }),
+            );
+            localCvRejectedCount += cvRes.rejected.length;
+            cvRes.rejected.slice(0, 4).forEach((rej, rIdx) => {
+              localCvRejectedEntries.push({
+                id: `cvrej-${frame.id}-${rIdx + 1}`,
+                frameId: frame.id,
+                timestampSec: frame.timestampSec,
+                partId: 'onbekend',
+                category: 'ruisfilter',
+                confidence: rej.confidence,
+                reason:
+                  rej.reason === 'possible_reflection'
+                    ? 'possible_reflection'
+                    : rej.reason === 'repetitive_texture'
+                      ? 'tire_lettering_or_tread_pattern'
+                      : rej.reason === 'factory_edge_or_border'
+                        ? 'factory_seam_or_sensor'
+                        : 'below_confidence_threshold',
+                explanation: `[Eigen CV] ${rej.explanation}`,
+              });
+            });
+          } catch (err) {
+            errors.push(
+              `Eigen CV-analyse mislukt op frame ${frame.id}: ${err instanceof Error ? err.message : 'onbekende fout'}`,
+            );
+          }
         }
-      }
-
-      const localCvLatencyMs = Math.round(performance.now() - localCvStart);
-      inferenceCalls.push({
-        id: makeId('inf-cv'),
-        endpoint: 'local://deuker-eigen-cv-1.0',
-        model: 'deuker-local-cv-1.0',
-        latencyMs: localCvLatencyMs,
-        status: 'ok',
-        frameCount: frames.length,
-        timestamp: new Date().toISOString(),
-      });
-
-      // Step 4: Optional server-side Gemini multimodal verification (free key allowed!)
-      setAnalysisProgress({
-        active: true,
-        stepIndex: 3,
-        stepLabel: useExternalAi
-          ? 'Hybride verificatie (Eigen CV + Gemini)'
-          : 'Lokale CV-resultaten samenvoegen (zonder AI)',
-        detail: useExternalAi
-          ? `${localCvCandidates.length} lokale CV-kandidaat/kandidaten gevonden (${localCvLatencyMs}ms). Verifiëren met ${modelLabel}...`
-          : `100% lokaal uitgevoerd in ${localCvLatencyMs}ms — ${localCvCandidates.length} kandidaat/kandidaten, ${localCvRejectedCount} ruisregio(s) uitgefilterd.`,
-        percent: 62,
-        error: null,
-        inspectionId,
-      });
+        const localCvLatencyMs = Math.round(performance.now() - localCvStart);
+        inferenceCalls.push({
+          id: makeId('inf-cv'),
+          endpoint: 'local://deuker-eigen-cv-1.0',
+          model: 'deuker-local-cv-1.0',
+          latencyMs: localCvLatencyMs,
+          status: 'ok',
+          frameCount: frames.length,
+          timestamp: new Date().toISOString(),
+        });
+        return found;
+      };
 
       const observedPartsByFrame: Record<string, { partId: string; visibility: number; viewingAngle: number }[]> = {};
       const rawCandidates: RawDetectionCandidate[] = [];
       let aiFailedReason: string | undefined;
       let aiFallbackToLocalCv = false;
       let modelUsed = 'deuker-local-cv-1.0';
+      let aiSucceededBatches = 0;
 
       if (useExternalAi) {
         const refFramesPayload = activeRef
           ? Object.entries(activeRef.partFrames)
-              .slice(0, 3)
+              .slice(0, 2)
               .map(([partId, dataUrl]) => ({ partId, dataUrl }))
           : [];
         const knownSummary = activeRef?.knownDamages.length
@@ -802,58 +808,76 @@ export function DeukerProvider({ children }: { children: React.ReactNode }) {
               .join('\n')
           : undefined;
 
-        const callStart = performance.now();
-        try {
-          const res = await fetch('/api/ai/analyze-inspection', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              frames: frames.map((f) => ({
-                id: f.id,
-                timestampSec: f.timestampSec,
-                dataUrl: f.dataUrl,
-              })),
-              referenceFrames: refFramesPayload,
-              vehicleBodyType: vehicle.bodyType,
-              plate: vehicle.plate,
-              knownDamagesSummary: knownSummary,
-              useCarbonHighThinking: useCarbon,
-            }),
-          });
-          const data = await res.json();
-          const latencyMs = Math.round(performance.now() - callStart);
+        const batchSize = 3;
+        const totalBatches = Math.ceil(frames.length / batchSize);
+        const validPartIds = new Set(ALL_VEHICLE_PARTS.map((p) => p.id));
+        const validCategoryIds = new Set(DAMAGE_CATEGORIES.map((c) => c.id));
+        let lastModelUsed = modelLabel;
 
-          if (!res.ok) {
-            aiFailedReason = data.error || `AI-analyse mislukt (HTTP ${res.status}).`;
-            aiFallbackToLocalCv = true;
-            errors.push(`${aiFailedReason} Automatisch teruggevallen op DEUKER Eigen CV-Engine (zonder AI).`);
-            inferenceCalls.push({
-              id: makeId('inf'),
-              endpoint: '/api/ai/analyze-inspection',
-              model: modelLabel,
-              latencyMs,
-              status: 'error',
-              frameCount: frames.length,
-              errorMessage: aiFailedReason,
-              timestamp: new Date().toISOString(),
+        for (let bIdx = 0; bIdx < totalBatches; bIdx++) {
+          const batchFrames = frames.slice(bIdx * batchSize, (bIdx + 1) * batchSize);
+          setAnalysisProgress({
+            active: true,
+            stepIndex: 2,
+            stepLabel: `Fase 1: Schade- en onderdeeldetectie (batch ${bIdx + 1}/${totalBatches})`,
+            detail: `Analyseert ${batchFrames.length} scherpe keyframes met ${modelLabel}...`,
+            percent: 42 + Math.round(((bIdx + 0.5) / totalBatches) * 24),
+            error: null,
+            inspectionId,
+          });
+
+          const callStart = performance.now();
+          try {
+            const res = await fetch('/api/ai/analyze-inspection', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                frames: batchFrames.map((f) => ({
+                  id: f.id,
+                  timestampSec: f.timestampSec,
+                  dataUrl: f.dataUrl,
+                })),
+                referenceFrames: bIdx === 0 ? refFramesPayload : [],
+                vehicleBodyType: vehicle.bodyType,
+                plate: vehicle.plate,
+                knownDamagesSummary: knownSummary,
+                useCarbonHighThinking: useCarbon,
+              }),
             });
-            rawCandidates.push(...localCvCandidates);
-          } else {
-            modelUsed = `${data.modelUsed || modelLabel}+local-cv`;
+            const data = await res.json();
+            const latencyMs = Math.round(performance.now() - callStart);
+
+            if (!res.ok) {
+              aiFailedReason = data.error || `AI-analyse mislukt (HTTP ${res.status}).`;
+              inferenceCalls.push({
+                id: makeId('inf'),
+                endpoint: '/api/ai/analyze-inspection',
+                model: modelLabel,
+                latencyMs,
+                status: 'error',
+                frameCount: batchFrames.length,
+                errorMessage: aiFailedReason,
+                timestamp: new Date().toISOString(),
+              });
+              continue;
+            }
+
+            aiSucceededBatches += 1;
+            lastModelUsed = data.modelUsed || modelLabel;
             inferenceCalls.push({
               id: makeId('inf'),
               endpoint: '/api/ai/analyze-inspection',
-              model: data.modelUsed || modelLabel,
+              model: lastModelUsed,
               latencyMs: data.latencyMs ?? latencyMs,
               status: 'ok',
-              frameCount: frames.length,
+              frameCount: batchFrames.length,
               timestamp: new Date().toISOString(),
             });
 
             if (data.sceneWarning) {
               errors.push(`Scènewaarschuwing: ${data.sceneWarning}`);
             }
-            if (data.vehicleVisible === false) {
+            if (data.vehicleVisible === false && totalBatches === 1) {
               errors.push(
                 'Geen duidelijk voertuig of voertuigonderdeel herkend in het aangeleverde beeldmateriaal.',
               );
@@ -864,10 +888,9 @@ export function DeukerProvider({ children }: { children: React.ReactNode }) {
               );
             }
 
-            const validPartIds = new Set(ALL_VEHICLE_PARTS.map((p) => p.id));
             if (Array.isArray(data.frameObservations)) {
               for (const obs of data.frameObservations) {
-                const frame = frames[obs.frameIndex];
+                const frame = batchFrames[obs.frameIndex];
                 if (!frame) continue;
                 const side = VALID_SIDES.includes(obs.primarySide) ? (obs.primarySide as VehicleSide) : 'unknown';
                 frame.detectedSide = side;
@@ -893,43 +916,51 @@ export function DeukerProvider({ children }: { children: React.ReactNode }) {
                     partId: string;
                     side: string;
                     category: string;
-                    x: number;
-                    y: number;
-                    width: number;
-                    height: number;
+                    box_2d?: number[];
+                    x?: number;
+                    y?: number;
+                    width?: number;
+                    height?: number;
                     confidence: number;
                     description: string;
+                    physicalEvidence?: string;
                     isTireOrRimNoiseSuspect?: boolean;
                     reflectionRisk?: number;
                     sizeClass?: string;
                   },
                   idx: number,
                 ) => {
-                  const frame = frames[d.frameIndex] ?? frames[0];
+                  const frame = batchFrames[d.frameIndex] ?? batchFrames[0];
                   if (!frame) return;
                   const partId = validPartIds.has(d.partId) ? d.partId : 'front_bumper';
+                  const category = validCategoryIds.has(d.category) ? d.category : 'scratch';
                   const side = VALID_SIDES.includes(d.side as VehicleSide)
                     ? (d.side as VehicleSide)
                     : ALL_VEHICLE_PARTS.find((p) => p.id === partId)?.side || 'front';
                   const sizeClass = (['klein', 'middelgroot', 'groot', 'onbekend'].includes(d.sizeClass || '')
                     ? d.sizeClass
                     : 'onbekend') as DamageInstance['sizeClass'];
+                  const bbox = normalizeModelBoundingBox({
+                    box_2d: d.box_2d,
+                    x: d.x,
+                    y: d.y,
+                    width: d.width,
+                    height: d.height,
+                  });
+                  const descText = [d.description, d.physicalEvidence]
+                    .filter((s): s is string => Boolean(s && s.trim()))
+                    .join(' — ');
 
                   rawCandidates.push({
-                    id: `cand-${idx + 1}`,
+                    id: `cand-b${bIdx + 1}-${idx + 1}`,
                     frameId: frame.id,
                     timestampSec: frame.timestampSec,
                     partId,
                     side,
-                    category: d.category || 'scratch',
-                    bbox: {
-                      x: Math.max(0, Math.min(0.95, Number(d.x) || 0.25)),
-                      y: Math.max(0, Math.min(0.95, Number(d.y) || 0.25)),
-                      width: Math.max(0.03, Math.min(1, Number(d.width) || 0.15)),
-                      height: Math.max(0.03, Math.min(1, Number(d.height) || 0.15)),
-                    },
+                    category,
+                    bbox,
                     confidence: Math.max(0, Math.min(1, Number(d.confidence) || 0.5)),
-                    description: d.description || 'Waargenomen visuele afwijking.',
+                    description: descText || 'Waargenomen fysieke schade.',
                     isTireOrRimNoiseSuspect: Boolean(d.isTireOrRimNoiseSuspect),
                     reflectionRisk: typeof d.reflectionRisk === 'number' ? d.reflectionRisk : undefined,
                     sizeClass,
@@ -938,74 +969,265 @@ export function DeukerProvider({ children }: { children: React.ReactNode }) {
                 },
               );
             }
-
-            // Add high-confidence local CV anomalies that Gemini didn't overlap (hybrid cross-check)
-            for (const cv of localCvCandidates) {
-              if (cv.confidence < 0.62) continue;
-              const overlapsGemini = rawCandidates.some((g) => {
-                if (g.frameId !== cv.frameId) return false;
-                const ix1 = Math.max(g.bbox.x, cv.bbox.x);
-                const iy1 = Math.max(g.bbox.y, cv.bbox.y);
-                const ix2 = Math.min(g.bbox.x + g.bbox.width, cv.bbox.x + cv.bbox.width);
-                const iy2 = Math.min(g.bbox.y + g.bbox.height, cv.bbox.y + cv.bbox.height);
-                const inter = Math.max(0, ix2 - ix1) * Math.max(0, iy2 - iy1);
-                const union =
-                  g.bbox.width * g.bbox.height + cv.bbox.width * cv.bbox.height - inter;
-                return union > 0 && inter / union >= 0.2;
-              });
-              if (!overlapsGemini) {
-                rawCandidates.push({
-                  ...cv,
-                  description: `[Eigen CV aanvulling] ${cv.description}`,
-                });
-              }
-            }
+          } catch (err) {
+            aiFailedReason =
+              err instanceof Error
+                ? `Netwerk- of serverfout bij AI-analyse: ${err.message}`
+                : 'AI-analyse onbereikbaar.';
+            inferenceCalls.push({
+              id: makeId('inf'),
+              endpoint: '/api/ai/analyze-inspection',
+              model: modelLabel,
+              latencyMs: Math.round(performance.now() - callStart),
+              status: 'error',
+              frameCount: batchFrames.length,
+              errorMessage: aiFailedReason,
+              timestamp: new Date().toISOString(),
+            });
           }
-        } catch (err) {
-          aiFailedReason =
-            err instanceof Error
-              ? `Netwerk- of serverfout bij AI-analyse: ${err.message}`
-              : 'AI-analyse onbereikbaar.';
+        }
+
+        if (aiSucceededBatches > 0) {
+          modelUsed = `${lastModelUsed} (2-staps)`;
+        } else {
           aiFallbackToLocalCv = true;
-          errors.push(`${aiFailedReason} Automatisch teruggevallen op DEUKER Eigen CV-Engine (zonder AI).`);
-          inferenceCalls.push({
-            id: makeId('inf'),
-            endpoint: '/api/ai/analyze-inspection',
-            model: modelLabel,
-            latencyMs: Math.round(performance.now() - callStart),
-            status: 'error',
-            frameCount: frames.length,
-            errorMessage: aiFailedReason,
-            timestamp: new Date().toISOString(),
-          });
-          rawCandidates.push(...localCvCandidates);
+          errors.push(
+            `${aiFailedReason || 'AI-analyse mislukt.'} Automatisch teruggevallen op DEUKER Eigen CV-Engine (zonder AI).`,
+          );
+          modelUsed = 'deuker-local-cv-1.0';
+          const fallbackCands = await runLocalCvFallback();
+          rawCandidates.push(...fallbackCands);
         }
       } else {
-        // Pure local CV mode (100% free, zero AI calls, works offline!)
+        setAnalysisProgress({
+          active: true,
+          stepIndex: 2,
+          stepLabel: 'Lokale CV-schadedetectie (zonder AI)',
+          detail: `Eigen CV-engine analyseert ${frames.length} keyframes lokaal in uw browser...`,
+          percent: 58,
+          error: null,
+          inspectionId,
+        });
         modelUsed = 'deuker-local-cv-1.0';
-        rawCandidates.push(...localCvCandidates);
+        const localCands = await runLocalCvFallback();
+        rawCandidates.push(...localCands);
       }
 
-      // Step 5: Filtering, deduplication, coverage & reference comparison
-      setAnalysisProgress({
-        active: true,
-        stepIndex: 4,
-        stepLabel: 'Referentie vergelijken & dekking berekenen',
-        detail: 'Deduplicatie, ruisfiltering en slimme referentievergelijking...',
-        percent: 84,
-        error: null,
-        inspectionId,
-      });
-
-      const verified = verifyAndClusterDetections({
+      const clustered = verifyAndClusterDetections({
         vehicleId: vehicle.id,
         inspectionId,
         modelVersion: modelUsed,
         candidates: rawCandidates,
         frames,
+        confidenceThreshold: aiSucceededBatches > 0 ? 0.36 : 0.46,
       });
 
-      const allRejected = [...verified.rejected, ...localCvRejectedEntries];
+      const pass2RejectedEntries: typeof localCvRejectedEntries = [];
+      let verifiedInstances = clustered.instances;
+
+      if (aiSucceededBatches > 0 && clustered.instances.length > 0) {
+        setAnalysisProgress({
+          active: true,
+          stepIndex: 3,
+          stepLabel: 'Fase 2: Close-up schadeverificatie & reflectiefilter',
+          detail: `Ingezoomde verificatie van ${clustered.instances.length} schadekandidaat/kandidaten om reflecties en valse meldingen uit te sluiten...`,
+          percent: 72,
+          error: null,
+          inspectionId,
+        });
+
+        const frameById = new Map(frames.map((f) => [f.id, f]));
+        const verifyPayload: Array<{
+          candidateId: string;
+          partId: string;
+          category: string;
+          description: string;
+          initialConfidence: number;
+          cropDataUrl: string;
+        }> = [];
+
+        for (const inst of clustered.instances.slice(0, 10)) {
+          const srcFrame = frameById.get(inst.detailFrameId || inst.overviewFrameId || '');
+          if (!srcFrame) continue;
+          try {
+            const cropDataUrl = await cropCandidatePatchFromDataUrl(srcFrame.dataUrl, inst.bbox, {
+              maxDim: 640,
+              contextMultiplier: 2.2,
+            });
+            verifyPayload.push({
+              candidateId: inst.id,
+              partId: inst.partId,
+              category: inst.category,
+              description: inst.description,
+              initialConfidence: inst.detectionScore,
+              cropDataUrl,
+            });
+          } catch {
+            // Keep candidate if crop fails
+          }
+        }
+
+        if (verifyPayload.length > 0) {
+          const verdictMap = new Map<
+            string,
+            {
+              verified: boolean;
+              rejectReason?: string;
+              partId?: string;
+              category?: string;
+              sizeClass?: string;
+              confidence: number;
+              dutchExplanation: string;
+            }
+          >();
+          const vBatchSize = 4;
+          let anyPass2Success = false;
+
+          for (let vb = 0; vb < verifyPayload.length; vb += vBatchSize) {
+            const subPayload = verifyPayload.slice(vb, vb + vBatchSize);
+            const vStart = performance.now();
+            try {
+              const vRes = await fetch('/api/ai/verify-detections', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  candidates: subPayload,
+                  vehicleBodyType: vehicle.bodyType,
+                  plate: vehicle.plate,
+                  useCarbonHighThinking: useCarbon,
+                }),
+              });
+              const vData = await vRes.json();
+              const vLatencyMs = Math.round(performance.now() - vStart);
+
+              if (vRes.ok && Array.isArray(vData.verdicts)) {
+                anyPass2Success = true;
+                inferenceCalls.push({
+                  id: makeId('inf-v2'),
+                  endpoint: '/api/ai/verify-detections',
+                  model: vData.modelUsed || modelLabel,
+                  latencyMs: vData.latencyMs ?? vLatencyMs,
+                  status: 'ok',
+                  frameCount: subPayload.length,
+                  timestamp: new Date().toISOString(),
+                });
+                for (const v of vData.verdicts) {
+                  if (v && typeof v.candidateId === 'string') {
+                    verdictMap.set(v.candidateId, v);
+                  }
+                }
+              } else {
+                inferenceCalls.push({
+                  id: makeId('inf-v2'),
+                  endpoint: '/api/ai/verify-detections',
+                  model: modelLabel,
+                  latencyMs: vLatencyMs,
+                  status: 'error',
+                  frameCount: subPayload.length,
+                  errorMessage: vData?.error || `HTTP ${vRes.status}`,
+                  timestamp: new Date().toISOString(),
+                });
+              }
+            } catch (err) {
+              inferenceCalls.push({
+                id: makeId('inf-v2'),
+                endpoint: '/api/ai/verify-detections',
+                model: modelLabel,
+                latencyMs: Math.round(performance.now() - vStart),
+                status: 'error',
+                frameCount: subPayload.length,
+                errorMessage: err instanceof Error ? err.message : 'Verificatiefout',
+                timestamp: new Date().toISOString(),
+              });
+            }
+          }
+
+          if (anyPass2Success) {
+            const validPartIds = new Set(ALL_VEHICLE_PARTS.map((p) => p.id));
+            const validCategoryIds = new Set(DAMAGE_CATEGORIES.map((c) => c.id));
+            const kept: DamageInstance[] = [];
+
+            for (const inst of clustered.instances) {
+              const verdict = verdictMap.get(inst.id);
+              if (!verdict) {
+                kept.push(inst);
+                continue;
+              }
+
+              const vConf = Math.max(0, Math.min(1, Number(verdict.confidence) || inst.detectionScore));
+              if (!verdict.verified || vConf < 0.54) {
+                const rawReason = String(verdict.rejectReason || 'no_visible_damage');
+                const mappedReason =
+                  rawReason === 'reflection' || rawReason === 'shadow_or_lighting'
+                    ? 'possible_reflection'
+                    : rawReason === 'dirt_or_water'
+                      ? 'water_droplet_or_soap_bubble'
+                      : rawReason === 'factory_part_or_seam'
+                        ? 'factory_seam_or_sensor'
+                        : 'below_confidence_threshold';
+                pass2RejectedEntries.push({
+                  id: `v2rej-${inst.id}`,
+                  frameId: inst.detailFrameId || inst.overviewFrameId || frames[0].id,
+                  timestampSec: inst.timestampSec,
+                  partId: inst.partId,
+                  category: inst.category,
+                  confidence: Number(vConf.toFixed(2)),
+                  reason: mappedReason,
+                  explanation: `[Close-up verificatie afgewezen: ${rawReason}] ${verdict.dutchExplanation}`,
+                });
+                continue;
+              }
+
+              const refinedPartId =
+                verdict.partId && validPartIds.has(verdict.partId) ? verdict.partId : inst.partId;
+              const refinedCategory =
+                verdict.category && validCategoryIds.has(verdict.category)
+                  ? verdict.category
+                  : inst.category;
+              const refinedCatDef = DAMAGE_CATEGORIES.find((c) => c.id === refinedCategory);
+              const refinedPartDef = ALL_VEHICLE_PARTS.find((p) => p.id === refinedPartId);
+              const refinedSize = (['klein', 'middelgroot', 'groot', 'onbekend'].includes(
+                verdict.sizeClass || '',
+              )
+                ? verdict.sizeClass
+                : inst.sizeClass) as DamageInstance['sizeClass'];
+
+              kept.push({
+                ...inst,
+                partId: refinedPartId,
+                partLabel: refinedPartDef?.label || inst.partLabel,
+                side: refinedPartDef?.side || inst.side,
+                category: refinedCategory,
+                categoryLabel: refinedCatDef?.label || inst.categoryLabel,
+                supportTier: refinedCatDef?.supportTier || inst.supportTier,
+                sizeClass: refinedSize,
+                detectionScore: Number(vConf.toFixed(2)),
+                description: verdict.dutchExplanation?.trim() || inst.description,
+              });
+            }
+
+            verifiedInstances = kept;
+          }
+        }
+      }
+
+      setAnalysisProgress({
+        active: true,
+        stepIndex: 4,
+        stepLabel: 'Referentie vergelijken & dekking berekenen',
+        detail: 'Dekking op 3D-voertuigmodel en slimme referentievergelijking...',
+        percent: 88,
+        error: null,
+        inspectionId,
+      });
+
+      const verified = {
+        instances: verifiedInstances,
+        rejected: clustered.rejected,
+        mergedCount: clustered.mergedCount,
+      };
+
+      const allRejected = [...verified.rejected, ...pass2RejectedEntries, ...localCvRejectedEntries];
       const isLocalOnlyMode = modelUsed === 'deuker-local-cv-1.0';
 
       const initialCoverage = buildCoverageReport({

@@ -409,7 +409,7 @@ export function verifyAndClusterDetections(params: {
   for (const c of params.candidates) {
     const frame = frameMap.get(c.frameId);
     const motionBlur = frame?.quality.motionBlur ?? 0;
-    const reflection = Math.max(c.reflectionRisk ?? 0, frame?.quality.reflectionScore ?? 0);
+    const candidateReflectionRisk = c.reflectionRisk ?? 0;
 
     if (c.confidence < threshold) {
       rejected.push({
@@ -453,8 +453,7 @@ export function verifyAndClusterDetections(params: {
       continue;
     }
 
-    // Do not auto-delete fine scratches solely from single angle, only filter strong reflection noise with weak score
-    if (reflection > 0.72 && c.confidence < 0.65 && c.category !== 'fine_scratch') {
+    if (candidateReflectionRisk >= 0.65 && c.confidence < 0.85 && c.category !== 'fine_scratch') {
       rejected.push({
         id: `rej-${c.id}`,
         frameId: c.frameId,
@@ -463,7 +462,7 @@ export function verifyAndClusterDetections(params: {
         category: c.category,
         confidence: c.confidence,
         reason: 'possible_reflection',
-        explanation: 'Afgewezen wegens sterke reflectie op lak of glas bij lage detectiescore.',
+        explanation: 'Afgewezen wegens hoog reflectierisico op exact deze locatie.',
       });
       continue;
     }
@@ -471,7 +470,6 @@ export function verifyAndClusterDetections(params: {
     surviving.push(c);
   }
 
-  // Cluster duplicates across frames on the same part & spatial neighborhood
   const clusters: RawDetectionCandidate[][] = [];
   for (const cand of surviving) {
     let matchedCluster: RawDetectionCandidate[] | null = null;
@@ -481,10 +479,13 @@ export function verifyAndClusterDetections(params: {
       const similarCat =
         rep.category === cand.category ||
         (rep.category.includes('scratch') && cand.category.includes('scratch')) ||
-        (rep.category.includes('dent') && cand.category.includes('dent'));
+        (rep.category.includes('dent') && cand.category.includes('dent')) ||
+        (rep.category.includes('bumper') && cand.category.includes('bumper')) ||
+        ((rep.category === 'scuff' || rep.category.includes('scratch')) &&
+          (cand.category === 'scuff' || cand.category.includes('scratch')));
       const iou = computeIoU(rep.bbox, cand.bbox);
       const dist = computeCentroidDistance(rep.bbox, cand.bbox);
-      if (samePart && similarCat && (iou >= 0.25 || dist <= 0.16)) {
+      if (samePart && similarCat && (iou >= 0.2 || dist <= 0.22)) {
         matchedCluster = cluster;
         break;
       }

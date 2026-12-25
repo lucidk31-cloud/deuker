@@ -249,9 +249,9 @@ export function InspectionSelectScreen() {
               analysisMode === 'hybrid_helium' ? 'border-[#FF6A00] bg-[#090A0C]' : 'border-white/10 bg-[#090A0C]/50'
             }`}
           >
-            <div className="font-semibold text-white">Hybride: Eigen CV + Gemini Helium</div>
+            <div className="font-semibold text-white">Aanbevolen: 2-Staps Gemini Helium</div>
             <div className="text-[#9198A1]">
-              Gratis API-key: combineert lokale CV-detectie met onderdeelherkenning + automatische fallback.
+              Fase 1 detecteert schade en onderdelen; Fase 2 verifieert elke kandidaat ingezoomd tegen reflecties en ruis.
             </div>
           </button>
           <button

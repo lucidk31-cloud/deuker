@@ -20,6 +20,16 @@ import { ALL_VEHICLE_PARTS, DAMAGE_CATEGORIES, getCategoryDefinition } from '@/l
 
 type CompareMode = 'single' | 'slider' | 'overlay' | 'side-by-side';
 
+const COMPARISON_LABELS: Record<string, string> = {
+  NEW_DAMAGE: 'Nieuwe schade',
+  KNOWN_DAMAGE: 'Bekende schade',
+  POSSIBLY_WORSENED: 'Mogelijk verergerd',
+  UNCERTAIN_CHANGE: 'Onzekere verandering',
+  UNEXPECTED_VISUAL_CHANGE: 'Visuele afwijking',
+  POSSIBLY_REPAIRED: 'Mogelijk hersteld',
+  INSUFFICIENT_EVIDENCE: 'Onvoldoende bewijs',
+};
+
 export function DamageDetailScreen() {
   const {
     workspace,
@@ -179,9 +189,10 @@ export function DamageDetailScreen() {
             <h1 className="text-xl font-bold font-display text-white">
               {damage.partLabel} · {damage.categoryLabel}
             </h1>
-            <p className="text-xs font-mono text-[#9198A1]">
-              {inspection.vehiclePlate} · {damage.comparisonStatus} · t = {damage.timestampSec.toFixed(2)}s
-              · AI-score {Math.round(damage.detectionScore * 100)}%
+            <p className="text-xs text-[#9198A1]">
+              <span className="font-mono text-white">{inspection.vehiclePlate}</span> ·{' '}
+              {COMPARISON_LABELS[damage.comparisonStatus] || damage.comparisonStatus} · t ={' '}
+              {damage.timestampSec.toFixed(2)}s · Zekerheid {Math.round(damage.detectionScore * 100)}%
             </p>
           </div>
         </div>
@@ -248,32 +259,34 @@ export function DamageDetailScreen() {
           {currentFrame && (
             <div className="rounded-xl border border-white/10 bg-[#050608] overflow-hidden">
               {compareMode === 'single' && (
-                <div
-                  ref={imgBoxRef}
-                  onPointerDown={handleBoxPointerDown}
-                  onPointerMove={handleBoxPointerMove}
-                  onPointerUp={handleBoxPointerUp}
-                  className={`relative select-none ${draggingBbox ? 'cursor-crosshair' : ''}`}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={currentFrame.dataUrl}
-                    alt={damage.partLabel}
-                    className="w-full max-h-[420px] object-contain bg-black"
-                    draggable={false}
-                  />
+                <div className="bg-black flex items-center justify-center min-h-[240px]">
                   <div
-                    className="absolute border-2 border-[#FF6A00] bg-[#FF6A00]/15 pointer-events-none"
-                    style={{
-                      left: `${editBbox.x * 100}%`,
-                      top: `${editBbox.y * 100}%`,
-                      width: `${editBbox.width * 100}%`,
-                      height: `${editBbox.height * 100}%`,
-                    }}
+                    ref={imgBoxRef}
+                    onPointerDown={handleBoxPointerDown}
+                    onPointerMove={handleBoxPointerMove}
+                    onPointerUp={handleBoxPointerUp}
+                    className={`relative inline-block select-none ${draggingBbox ? 'cursor-crosshair' : ''}`}
                   >
-                    <span className="absolute -top-5 left-0 bg-[#FF6A00] text-white font-mono text-[10px] px-1.5 py-0.5 whitespace-nowrap">
-                      {damage.categoryLabel}
-                    </span>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={currentFrame.dataUrl}
+                      alt={damage.partLabel}
+                      className="block max-h-[440px] max-w-full w-auto h-auto"
+                      draggable={false}
+                    />
+                    <div
+                      className="absolute border-2 border-[#FF6A00] bg-[#FF6A00]/15 pointer-events-none"
+                      style={{
+                        left: `${editBbox.x * 100}%`,
+                        top: `${editBbox.y * 100}%`,
+                        width: `${editBbox.width * 100}%`,
+                        height: `${editBbox.height * 100}%`,
+                      }}
+                    >
+                      <span className="absolute -top-5 left-0 bg-[#FF6A00] text-white font-mono text-[10px] px-1.5 py-0.5 whitespace-nowrap">
+                        {damage.categoryLabel}
+                      </span>
+                    </div>
                   </div>
                 </div>
               )}

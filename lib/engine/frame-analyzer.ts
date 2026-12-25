@@ -329,7 +329,7 @@ export async function extractAdaptiveFramesFromVideo(
       }
 
       captureCtx.drawImage(video, 0, 0, captureW, captureH);
-      const dataUrl = captureCanvas.toDataURL('image/jpeg', 0.82);
+      const dataUrl = captureCanvas.toDataURL('image/jpeg', 0.88);
 
       candidates.push({
         timestampSec: ts,
@@ -396,7 +396,7 @@ export async function extractFrameFromImageFile(file: File): Promise<ExtractedFr
       el.src = objectUrl;
     });
 
-    const targetW = Math.min(1280, img.naturalWidth || 1280);
+    const targetW = Math.min(1600, img.naturalWidth || 1600);
     const targetH = Math.max(240, Math.round((img.naturalHeight / Math.max(1, img.naturalWidth)) * targetW));
     const canvas = document.createElement('canvas');
     canvas.width = targetW;
@@ -424,7 +424,7 @@ export async function extractFrameFromImageFile(file: File): Promise<ExtractedFr
       timestampSec: 0,
       width: targetW,
       height: targetH,
-      dataUrl: canvas.toDataURL('image/jpeg', 0.85),
+      dataUrl: canvas.toDataURL('image/jpeg', 0.9),
       quality: metrics,
       selectionReason: 'manual',
     };
